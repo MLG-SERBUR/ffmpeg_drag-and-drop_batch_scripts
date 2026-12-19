@@ -4,11 +4,11 @@ Question: Dumcord uses libx265 `medium`, 2-pass, fixed 20MB. Is a faster
 preset comparable, especially while multitasking? Also: 10MB vs 20MB cap,
 120fps vs 60fps cap, and where AV1 fits.
 
-Script: `misc/vmaf-benchmark.sh` (bash; Git Bash/WSL/Linux). Re-runs every
+Script: `benchmark/vmaf-benchmark.sh` (bash; Git Bash/WSL/Linux). Re-runs every
 test below on a local machine for clean timings.
 
 ```bash
-./misc/vmaf-benchmark.sh <clip> [segment-seconds=8] [start-seconds=0]
+./benchmark/vmaf-benchmark.sh <clip> [segment-seconds=8] [start-seconds=0]
 # env: PRESETS, TESTS, SKIP_X264, SKIP_AV1, AV1_PRESET (default 4), OUTDIR
 ```
 
