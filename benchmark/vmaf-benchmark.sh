@@ -3,19 +3,26 @@
 # fixed-size operating points. Companion: vmaf-benchmark-handoff.md
 #
 # Usage: ./vmaf-benchmark.sh <input-video> [segment-seconds] [start-seconds]
-#   segment defaults to first 8s (matches the original benchmark).
+#   segment defaults to the full input.
 # Env overrides:
 #   PRESETS="superfast faster medium"  x265 presets for native-fps tests
 #   TESTS="cap20 cap10 fixed2624 cap60_2624 cap60_cap20 av1"
 #   SKIP_X264=1  SKIP_AV1=1  AV1_PRESET=4  OUTDIR=./vmaf-benchmark-out
-# Requires: ffmpeg, ffprobe. VMAF via ab-av1 if present, else ffmpeg libvmaf
-# filter if built in, else VMAF column is left blank with a warning.
+# Uses bundled benchmark/bin/ffmpeg+ffprobe if present, else PATH.
+# VMAF via ab-av1 if present, else ffmpeg libvmaf filter if built in,
+# else VMAF column is left blank with a warning.
 # Resumable: completed rows in $OUTDIR/results.tsv are skipped.
 set -u
 
+# Prefer bundled ffmpeg/ffprobe in benchmark/bin/ over system PATH.
+SCRIPT_DIR=$(cd -- "$(dirname -- "${BASH_SOURCE[0]}")" && pwd)
+[ -x "$SCRIPT_DIR/bin/ffmpeg" ] && PATH="$SCRIPT_DIR/bin:$PATH"
+
 INPUT=${1:?usage: vmaf-benchmark.sh <input-video> [segment-seconds] [start-seconds]}
-SEG=${2:-8}
+SEG=${2:-}
 START=${3:-0}
+SEG_ARGS=()
+[ -n "$SEG" ] && SEG_ARGS=(-t "$SEG")
 OUTDIR=${OUTDIR:-./vmaf-benchmark-out}
 PRESETS=${PRESETS:-"ultrafast superfast veryfast faster fast medium"}
 PRESETS_60=${PRESETS_60:-"superfast faster fast medium"}
@@ -43,7 +50,9 @@ bitrate_for_cap() { awk -v cap="$1" -v dur="$DURATION" 'BEGIN{printf "%d", (cap*
 B_CAP20=$(bitrate_for_cap 20400000)
 B_CAP10=$(bitrate_for_cap 10200000)
 B_FIXED=2624000
-echo "input=$INPUT duration=${DURATION}s fps=$FPS segment=${SEG}s@${START}s"
+SEG_LABEL=${SEG:-full}
+[ -n "$SEG" ] && SEG_LABEL="${SEG}s"
+echo "input=$INPUT duration=${DURATION}s fps=$FPS segment=${SEG_LABEL}@${START}s"
 echo "bitrates: cap20=${B_CAP20} cap10=${B_CAP10} fixed=${B_FIXED}"
 
 # References: native-fps segment (stream copy, no generation loss) and
@@ -53,7 +62,7 @@ echo "bitrates: cap20=${B_CAP20} cap10=${B_CAP10} fixed=${B_FIXED}"
 REF="$OUTDIR/ref_native.mp4"
 REF60="$OUTDIR/ref_60cap.mkv"
 [ -f "$REF" ] || ffmpeg -hide_banner -loglevel error -y -ss "$START" -i "$INPUT" \
-  -t "$SEG" -map 0:v:0 -an -c:v copy "$REF"
+  "${SEG_ARGS[@]}" -map 0:v:0 -an -c:v copy "$REF"
 [ -f "$REF60" ] || ffmpeg -hide_banner -loglevel error -y -i "$REF" \
   -map 0:v:0 -an \
   -vf "select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)'" \
@@ -72,7 +81,7 @@ vmaf_score() { # ref distorted
 
 # run <test> <preset-label> <ref> <bitrate> <encoder-args...>
 # Encoder args are used for both passes; -pass/-passlogfile appended here.
-# AV1 falls back to single-pass if 2-pass stats fail (old SVT-AV1).
+# All encodes require 2-pass; AV1 fails if its 2-pass stats fail.
 run() {
   local test=$1 label=$2 ref=$3 bitrate=$4; shift 4
   if grep -qP "^${test}\t${label}\t" "$RESULTS"; then echo "skip $test/$label"; return; fi
@@ -84,14 +93,7 @@ run() {
         "$@" -b:v "$bitrate" -pass 1 -passlogfile "$dir/pass" -f null /dev/null \
      || ! ffmpeg -hide_banner -loglevel error -y -i "$ref" -map 0:v:0 -an \
         "$@" -b:v "$bitrate" -pass 2 -passlogfile "$dir/pass" "$dir/out.mp4"; then
-    if [ "${label#av1}" != "$label" ]; then
-      echo "2-pass failed (old SVT-AV1?); retrying single-pass"
-      ffmpeg -hide_banner -loglevel error -y -i "$ref" -map 0:v:0 -an \
-        "$@" -b:v "$bitrate" "$dir/out.mp4" || { echo "FAIL $test/$label"; return; }
-      label="${label}_1pass"
-    else
-      echo "FAIL $test/$label"; return
-    fi
+    echo "FAIL $test/$label"; return
   fi
   t1=$(date +%s.%N)
   local total bytes vmaf

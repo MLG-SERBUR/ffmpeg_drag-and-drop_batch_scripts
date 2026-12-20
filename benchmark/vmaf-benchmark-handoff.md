@@ -8,7 +8,8 @@ Script: `benchmark/vmaf-benchmark.sh` (bash; Git Bash/WSL/Linux). Re-runs every
 test below on a local machine for clean timings.
 
 ```bash
-./benchmark/vmaf-benchmark.sh <clip> [segment-seconds=8] [start-seconds=0]
+./benchmark/vmaf-benchmark.sh <clip> [segment-seconds] [start-seconds=0]
+# segment-seconds defaults to the full clip
 # env: PRESETS, TESTS, SKIP_X264, SKIP_AV1, AV1_PRESET (default 4), OUTDIR
 ```
 
@@ -67,9 +68,9 @@ is single-pass CRF 37 preset 4. SVT-AV1 does support 2-pass bitrate
 (`-pass 1/2`) on current ffmpeg/SVT builds - verified with BtbN ffmpeg,
 output size on target. Old SVT-AV1 1.7 fails pass 2 ("Invalid stats
 file size", 0-byte stats). Script runs AV1 preset 4 (single preset) at
-20MB-cap bitrate and 2624k, falls back to single-pass if 2-pass fails,
-labels the row `_1pass`. Note Dumcord README: iOS Dumcord does not
-support AV1, so AV1 rows are quality reference, not a Dumcord option.
+20MB-cap bitrate and 2624k; if 2-pass fails, that row fails without a
+single-pass retry. Note Dumcord README: iOS Dumcord does not support AV1,
+so AV1 rows are quality reference, not a Dumcord option.
 
 ## Gotchas (all hit during the first run)
 
