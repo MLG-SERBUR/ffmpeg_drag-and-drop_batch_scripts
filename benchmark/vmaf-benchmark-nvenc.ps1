@@ -1,5 +1,5 @@
 # vmaf-benchmark-nvenc.ps1 - NVENC vs current Dumcord setup, small test.
-# Compares at the 20MB cap, 60fps cap, single pass:
+# Compares at the 20MB cap, single pass, 60fps cap and native fps:
 #   x265_ultrafast_60cap  current Dumcord.cmd default (baseline)
 #   nvenc_p7_hq_60cap     hevc_nvenc best-quality flags, tune hq
 #   nvenc_p7_uhq_60cap    same with tune uhq, if ffmpeg/driver support it
@@ -74,7 +74,7 @@ function Get-Vmaf([string]$Ref, [string]$Distorted) {
     return ""
 }
 
-function Invoke-Test([string]$Label, [string[]]$EncoderArgs) {
+function Invoke-Test([string]$Label, [string[]]$EncoderArgs, [string]$Ref = $ref60) {
     if (Select-String -Path $results -Pattern "^nvenc`t$Label`t" -Quiet) {
         Write-Host "skip $Label"; return
     }
@@ -83,13 +83,13 @@ function Invoke-Test([string]$Label, [string[]]$EncoderArgs) {
     $outFile = Join-Path $dir "out.mp4"
     Write-Host "=== $Label bitrate=$bitrate ==="
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
-    ffmpeg -hide_banner -loglevel error -y -i $ref60 -map 0:v:0 -an `
+    ffmpeg -hide_banner -loglevel error -y -i $Ref -map 0:v:0 -an `
         @EncoderArgs -b:v $bitrate -fps_mode passthrough $outFile
     $sw.Stop()
     if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $Label"; return }
     $total = [math]::Round($sw.Elapsed.TotalSeconds, 1)
     $bytes = (Get-Item $outFile).Length
-    $vmaf = Get-Vmaf $ref60 $outFile
+    $vmaf = Get-Vmaf $Ref $outFile
     "nvenc`t$Label`t$total`t$bytes`t$vmaf" | Add-Content $results
     Write-Host "$Label total=${total}s vmaf=$vmaf bytes=$bytes"
 }
@@ -112,6 +112,15 @@ Invoke-Test "nvenc_p7_hq_60cap" ($nvencCommon + @("-tune", "hq"))
 if ($haveUhq) {
     # uhq auto-enables lookahead/temporal filtering; flags kept for parity.
     Invoke-Test "nvenc_p7_uhq_60cap" ($nvencCommon + @("-tune", "uhq"))
+}
+
+# Native fps variants.
+Invoke-Test "x265_ultrafast_native" @(
+    "-c:v", "libx265", "-preset", "ultrafast", "-tag:v", "hvc1",
+    "-x265-params", "open-gop=1") $refNative
+Invoke-Test "nvenc_p7_hq_native" ($nvencCommon + @("-tune", "hq")) $refNative
+if ($haveUhq) {
+    Invoke-Test "nvenc_p7_uhq_native" ($nvencCommon + @("-tune", "uhq")) $refNative
 }
 
 Write-Host ""
