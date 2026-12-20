@@ -37,9 +37,12 @@ $haveUhq = $nvencHelp -match "uhq"
 if (-not $haveUhq) { Write-Warning "ffmpeg hevc_nvenc has no tune uhq; skipping uhq row." }
 
 $duration = [double](ffprobe -v error -show_entries format=duration -of csv=p=0 $InputFile)
+if ($SegmentSeconds -gt 0) { $duration = $SegmentSeconds }
 # Dumcord formula: ((target_bytes * 8) / duration) - audio_bitrate
 $bitrate = [math]::Floor((20400000 * 8 / $duration) - 96000)
 Write-Host "input=$InputFile duration=${duration}s bitrate cap20=$bitrate"
+$nvidiaSmi = Get-Command nvidia-smi -ErrorAction SilentlyContinue
+if ($nvidiaSmi) { nvidia-smi --query-gpu=name,driver_version --format=csv,noheader }
 
 # 60fps-cap reference (lossless), shared with the bash benchmarks.
 # Threshold 0.0165, NOT 0.0166667: float compare against PTS timebase
@@ -121,6 +124,39 @@ Invoke-Test "x265_ultrafast_native" @(
 Invoke-Test "nvenc_p7_hq_native" ($nvencCommon + @("-tune", "hq")) $refNative
 if ($haveUhq) {
     Invoke-Test "nvenc_p7_uhq_native" ($nvencCommon + @("-tune", "uhq")) $refNative
+}
+
+
+# --- Ablations from external research (2026-12-20) ---
+# AQ-off baseline: multipass disabled, lookahead 27 (31-bf clamp),
+# bf 4 middle, 2s GOP, CBR. Variants isolate one flag each.
+function New-NoAqArgs([int]$Gop, [string[]]$Extra = @()) {
+    return @("-c:v", "hevc_nvenc", "-preset", "p7", "-tune", "hq",
+        "-multipass", "disabled", "-rc-lookahead", "27",
+        "-spatial-aq", "0", "-temporal-aq", "0",
+        "-bf", "4", "-b_ref_mode", "middle", "-g", "$Gop",
+        "-pix_fmt", "yuv420p", "-profile:v", "main",
+        "-rc", "cbr", "-maxrate", "$bitrate",
+        "-bufsize", "$($bitrate * 2)", "-tag:v", "hvc1") + $Extra
+}
+Invoke-Test "nvenc_p7_hq_noaq_60cap" (New-NoAqArgs 120)
+Invoke-Test "nvenc_p7_hq_noaq_mp_60cap" (New-NoAqArgs 120 @("-multipass", "fullres"))
+Invoke-Test "nvenc_p7_hq_spatial8_60cap" (New-NoAqArgs 120 @("-spatial-aq", "1", "-aq-strength", "8"))
+Invoke-Test "nvenc_p7_hq_temporal_60cap" (New-NoAqArgs 120 @("-temporal-aq", "1"))
+Invoke-Test "nvenc_p7_hq_bf5_60cap" (New-NoAqArgs 120 @("-bf", "5", "-rc-lookahead", "26"))
+Invoke-Test "nvenc_p7_hq_each_60cap" (New-NoAqArgs 120 @("-b_ref_mode", "each"))
+Invoke-Test "nvenc_p7_hq_longgop_60cap" (New-NoAqArgs 600)
+Invoke-Test "nvenc_p7_hq_noaq_native" (New-NoAqArgs 240) $refNative
+if ($haveUhq) {
+    # Clean UHQ: no inherited AQ/manual lookahead; uhq sets its own
+    # structure. extra_sei 0 avoids a driver EOF crash with SEI input.
+    $uhqClean = @("-c:v", "hevc_nvenc", "-preset", "p7", "-tune", "uhq",
+        "-bf", "5", "-b_ref_mode", "middle", "-extra_sei", "0",
+        "-pix_fmt", "yuv420p", "-profile:v", "main",
+        "-rc", "cbr", "-maxrate", "$bitrate",
+        "-bufsize", "$($bitrate * 2)", "-tag:v", "hvc1")
+    Invoke-Test "nvenc_p7_uhq_clean_60cap" ($uhqClean + @("-g", "120"))
+    Invoke-Test "nvenc_p7_uhq_clean_native" ($uhqClean + @("-g", "240")) $refNative
 }
 
 Write-Host ""
