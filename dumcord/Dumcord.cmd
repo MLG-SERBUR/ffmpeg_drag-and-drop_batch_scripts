@@ -1,5 +1,7 @@
 @echo off
-REM 2 pass encoding with 20MB dumcord limit
+REM Encoding with 20MB dumcord limit. Default: x265 ultrafast, 1 pass,
+REM 60fps cap (benchmark: benchmark/vmaf-benchmark-singlepass.sh).
+REM FPS_FILTER=none disables the cap.
 
 if "%TARGET_SIZE_BYTES%"=="" set "TARGET_SIZE_BYTES=20400000"
 if "%TARGET_SIZE%"==""      set "TARGET_SIZE=164000000"
@@ -11,8 +13,12 @@ if "%AUTO_OPEN_EXPLORER%"=="" set "AUTO_OPEN_EXPLORER=1"
 if "%USE_SOURCE_FOLDER_OUTPUT%"=="" set "USE_SOURCE_FOLDER_OUTPUT=0"
 REM if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=libx264 -preset veryslow -x264-params open-gop=1"
 REM iOS requires -tag:v hvc1
-if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=libx265 -preset medium -tag:v hvc1 -x265-params open-gop=1"
+if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=libx265 -preset ultrafast -tag:v hvc1 -x265-params open-gop=1:fps=60"
 if "%AUDIO_ENCODER%"==""    set "AUDIO_ENCODER=aac -map 0:a:0?"
+REM 60fps cap: timestamp select keeps VFR timing, drops bursts, never
+REM duplicates. Threshold 0.0165 not 0.0166667 (PTS float compare).
+if not defined FPS_FILTER set "FPS_FILTER=-filter:v select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)'"
+if "%FPS_FILTER%"=="none" set "FPS_FILTER="
 if "%OUTPUT_SUFFIX%"==""    set "OUTPUT_SUFFIX=_dumcord"
 if "%OUTPUT_EXT%"==""       set "OUTPUT_EXT=.mp4"
 if "%VIDEO_TIMING_OPTIONS%"=="" set "VIDEO_TIMING_OPTIONS=-copyts -copytb 1 -enc_time_base demux -fps_mode passthrough"
@@ -72,32 +78,17 @@ if /i "%USE_SOURCE_FOLDER_OUTPUT%"=="1" (
 echo Output File: %OUTPUT_FILE%
 echo.
 
-del /q "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.log" "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.mbtree" 2>nul
 
-echo --- Running Pass 1 ---
+echo --- Running Single Pass ---
 ffmpeg -hide_banner -y -i "%~1" ^
 -map 0:V:0 ^
 -c:v %VIDEO_ENCODER% -b:v %video_bitrate% %VIDEO_TIMING_OPTIONS% ^
-%VIDEO_FILTERS% %VIDEO_FILTERS_P1% ^
--pass 1 -passlogfile "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass" ^
--an -f null NUL
-
-if %errorlevel% neq 0 goto :error
-
-echo.
-echo --- Running Pass 2 ---
-ffmpeg -hide_banner -y -i "%~1" ^
--map 0:V:0 ^
--c:v %VIDEO_ENCODER% -b:v %video_bitrate% %VIDEO_TIMING_OPTIONS% ^
-%VIDEO_FILTERS% %VIDEO_FILTERS_P2% ^
--pass 2 -passlogfile "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass" ^
+%FPS_FILTER% %VIDEO_FILTERS% %VIDEO_FILTERS_P2% ^
 %MP4_TIMING_OPTIONS% ^
 %MOV_FLAGS% ^
 -c:a %AUDIO_ENCODER% -b:a %AUDIO_BITRATE% "%OUTPUT_FILE%"
-
 if %errorlevel% neq 0 goto :error
 
-del /q "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.log" "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.mbtree" 2>nul
 
 if /i "%COPY_TO_CLIPBOARD%"=="1" (
     powershell -NoProfile -Command "Set-Clipboard -Value '%OUTPUT_FILE%'"
@@ -121,7 +112,6 @@ echo #########################################################
 echo CRITICAL ERROR DETECTED!
 echo Encoding failed on file: "%~nx1"
 echo #########################################################
-del /q "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.log" "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.mbtree" 2>nul
 pause
 exit /b 1
 

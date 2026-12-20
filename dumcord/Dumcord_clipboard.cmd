@@ -1,5 +1,5 @@
 @echo off
-REM 2 pass encoding with 20MB dumcord limit
+REM 1 pass encoding with 20MB dumcord limit
 
 REM --- CLIPBOARD CHECK ---
 REM If a file is dragged and dropped, skip to standard processing
@@ -97,28 +97,16 @@ echo Audio Bitrate: %AUDIO_BITRATE%
 if defined VIDEO_FILTERS echo Filters Applied: %VIDEO_FILTERS%
 echo.
 
-echo --- Running Pass 1 ---
-ffmpeg -hide_banner -y -i "%FILE%" ^
--c:v %VIDEO_ENCODER% -b:v %video_bitrate% %VIDEO_TIMING_OPTIONS% ^
-%VIDEO_FILTERS% %VIDEO_FILTERS_P1% ^
--pass 1 -passlogfile "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass" ^
--an -f null NUL
-
-if %errorlevel% neq 0 goto :error
-
-echo.
-echo --- Running Pass 2 ---
+echo --- Running Single Pass ---
 ffmpeg -hide_banner -y -i "%FILE%" ^
 -c:v %VIDEO_ENCODER% -b:v %video_bitrate% %VIDEO_TIMING_OPTIONS% ^
 %VIDEO_FILTERS% %VIDEO_FILTERS_P2% ^
--pass 2 -passlogfile "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass" ^
 %MP4_TIMING_OPTIONS% ^
 %MOV_FLAGS% ^
 -c:a %AUDIO_ENCODER% -b:a %AUDIO_BITRATE% "%~dpn1%OUTPUT_SUFFIX%%OUTPUT_EXT%"
 
 if %errorlevel% neq 0 goto :error
 
-del /q "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.log" "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.mbtree" 2>nul
 
 echo [SUCCESS] "%~nx1" finished.
 echo.
@@ -131,6 +119,5 @@ echo #########################################################
 echo CRITICAL ERROR DETECTED!
 echo Encoding failed on file: "%~nx1"
 echo #########################################################
-del /q "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.log" "%DUMCORD_OUTPUT_DIR%\ffmpeg2pass-0.mbtree" 2>nul
 pause
 exit /b 1
