@@ -14,8 +14,7 @@
 param(
     [Parameter(Mandatory = $true)][string]$InputFile,
     [double]$SegmentSeconds = 0,
-    [string]$OutDir = ".\vmaf-benchmark-out",
-    [string]$NvencFfmpeg = "ffmpeg"
+    [string]$OutDir = ".\vmaf-benchmark-out"
 )
 # Native tools (ffmpeg/ab-av1) log to stderr; on Windows PowerShell 5.1
 # ErrorActionPreference Stop turns that into a terminating error.
@@ -107,9 +106,9 @@ function Invoke-Test([string]$Label, [string[]]$EncoderArgs, [string]$Ref = $ref
         # 909-frame sequence of the 60cap reference.
         $extraArgs = @("-r", "60"); $fpsMode = "cfr"
     }
-    # CPU rows use system ffmpeg; only NVENC needs the older build
-    # whose NVENC API matches the installed driver.
-    $exe = if ($Label -like "nvenc*") { $NvencFfmpeg } else { "ffmpeg" }
+    # CPU rows use system ffmpeg; NVENC rows use ffmpeg8, the older
+    # build whose NVENC API matches the installed driver.
+    $exe = if ($Label -like "nvenc*") { "ffmpeg8" } else { "ffmpeg" }
     & $exe -hide_banner -loglevel error -y -i $Ref -map 0:v:0 -an `
         @EncoderArgs -b:v $bitrate @extraArgs -fps_mode $fpsMode $outFile
     $sw.Stop()
