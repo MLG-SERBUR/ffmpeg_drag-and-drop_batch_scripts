@@ -17,6 +17,8 @@ param(
     [string]$OutDir = ".\vmaf-benchmark-out"
 )
 $ErrorActionPreference = "Stop"
+# Native tools (ffmpeg/ab-av1) log to stderr; do not treat as fatal.
+$PSNativeCommandUseErrorActionPreference = $false
 
 $binDir = Join-Path $PSScriptRoot "bin"
 if (Test-Path (Join-Path $binDir "ffmpeg.exe")) { $env:PATH = "$binDir;$env:PATH" }
@@ -66,7 +68,7 @@ if (-not (Test-Path $ref60)) {
 function Get-Vmaf([string]$Ref, [string]$Distorted) {
     if ($haveAbAv1) {
         return (ab-av1 vmaf --reference $Ref --distorted $Distorted `
-            --vmaf-fps 0 --vmaf-scale none 2>$null | Select-Object -Last 1)
+            --vmaf-fps 0 --vmaf-scale none 2>$null | Select-Object -Last 1) -as [string]
     }
     if ($haveLibVmaf) {
         $out = ffmpeg -hide_banner -i $Distorted -i $Ref -lavfi `
