@@ -16,9 +16,10 @@ param(
     [double]$SegmentSeconds = 0,
     [string]$OutDir = ".\vmaf-benchmark-out"
 )
-$ErrorActionPreference = "Stop"
-# Native tools (ffmpeg/ab-av1) log to stderr; do not treat as fatal.
-$PSNativeCommandUseErrorActionPreference = $false
+# Native tools (ffmpeg/ab-av1) log to stderr; on Windows PowerShell 5.1
+# ErrorActionPreference Stop turns that into a terminating error.
+# Use Continue and check $LASTEXITCODE explicitly instead.
+$ErrorActionPreference = "Continue"
 
 $binDir = Join-Path $PSScriptRoot "bin"
 if (Test-Path (Join-Path $binDir "ffmpeg.exe")) { $env:PATH = "$binDir;$env:PATH" }
