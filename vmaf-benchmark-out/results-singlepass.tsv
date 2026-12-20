@@ -1,0 +1,11 @@
+test	preset	total_s	out_bytes	vmaf
+cap20_1pass	ultrafast	33.9	19204609	78.855295
+cap20_1pass	superfast	42.6	19142340	81.859640
+cap20_1pass	medium	96.0	19055419	83.436854
+cap60_cap20_1pass	ultrafast	30.0	19142672	86.206426
+cap60_cap20_1pass	superfast	37.7	19089106	88.697701
+cap60_cap20_1pass	medium	79.3	19052850	90.575854
+av1_cap20_2pass	av1preset7	75.2	19944634	87.525128
+av1_cap20_2pass	av1preset8	57.1	20042160	86.515093
+av1_cap20_1pass	av1preset7	62.3	20870512	87.958392
+av1_cap20_1pass	av1preset8	41.5	20877813	86.996096
