@@ -15,7 +15,7 @@ param(
     [Parameter(Mandatory = $true)][string]$InputFile,
     [double]$SegmentSeconds = 0,
     [string]$OutDir = ".\vmaf-benchmark-out",
-    [string]$Ffmpeg = "ffmpeg"
+    [string]$NvencFfmpeg = "ffmpeg"
 )
 # Native tools (ffmpeg/ab-av1) log to stderr; on Windows PowerShell 5.1
 # ErrorActionPreference Stop turns that into a terminating error.
@@ -64,12 +64,12 @@ $metaNow | Set-Content $refMeta
 if (-not (Test-Path $refNative)) {
     $segArgs = @()
     if ($SegmentSeconds -gt 0) { $segArgs = @("-t", "$SegmentSeconds") }
-    & $Ffmpeg -hide_banner -loglevel error -y -i $InputFile @segArgs `
+    ffmpeg -hide_banner -loglevel error -y -i $InputFile @segArgs `
         -map 0:v:0 -an -c:v copy $refNative
     if ($LASTEXITCODE -ne 0) { throw "reference creation failed" }
 }
 if (-not (Test-Path $ref60)) {
-    & $Ffmpeg -hide_banner -loglevel error -y -i $refNative -map 0:v:0 -an `
+    ffmpeg -hide_banner -loglevel error -y -i $refNative -map 0:v:0 -an `
         -vf "select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)'" `
         -fps_mode passthrough -c:v libx264 -crf 0 -preset veryfast $ref60
     if ($LASTEXITCODE -ne 0) { throw "60cap reference creation failed" }
@@ -107,7 +107,10 @@ function Invoke-Test([string]$Label, [string[]]$EncoderArgs, [string]$Ref = $ref
         # 909-frame sequence of the 60cap reference.
         $extraArgs = @("-r", "60"); $fpsMode = "cfr"
     }
-    & $Ffmpeg -hide_banner -loglevel error -y -i $Ref -map 0:v:0 -an `
+    # CPU rows use system ffmpeg; only NVENC needs the older build
+    # whose NVENC API matches the installed driver.
+    $exe = if ($Label -like "nvenc*") { $NvencFfmpeg } else { "ffmpeg" }
+    & $exe -hide_banner -loglevel error -y -i $Ref -map 0:v:0 -an `
         @EncoderArgs -b:v $bitrate @extraArgs -fps_mode $fpsMode $outFile
     $sw.Stop()
     if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $Label"; return }
