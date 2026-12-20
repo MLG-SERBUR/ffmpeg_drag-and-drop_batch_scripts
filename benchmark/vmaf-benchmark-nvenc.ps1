@@ -14,7 +14,8 @@
 param(
     [Parameter(Mandatory = $true)][string]$InputFile,
     [double]$SegmentSeconds = 0,
-    [string]$OutDir = ".\vmaf-benchmark-out"
+    [string]$OutDir = ".\vmaf-benchmark-out",
+    [string]$Ffmpeg = "ffmpeg"
 )
 # Native tools (ffmpeg/ab-av1) log to stderr; on Windows PowerShell 5.1
 # ErrorActionPreference Stop turns that into a terminating error.
@@ -52,15 +53,23 @@ if ($nvidiaSmi) { nvidia-smi --query-gpu=name,driver_version --format=csv,nohead
 # otherwise keeps every 3rd frame of a 120fps source.
 $refNative = Join-Path $OutDir "ref_native.mp4"
 $ref60 = Join-Path $OutDir "ref_60cap.mkv"
+$refMeta = Join-Path $OutDir "ref_meta.txt"
+$inputItem = Get-Item $InputFile
+$metaNow = "$($inputItem.FullName)|$($inputItem.Length)|$SegmentSeconds"
+if ((Test-Path $refMeta) -and ((Get-Content $refMeta -Raw).Trim() -ne $metaNow)) {
+    Write-Host "input changed; recreating references"
+    Remove-Item $refNative, $ref60 -ErrorAction SilentlyContinue
+}
+$metaNow | Set-Content $refMeta
 if (-not (Test-Path $refNative)) {
     $segArgs = @()
     if ($SegmentSeconds -gt 0) { $segArgs = @("-t", "$SegmentSeconds") }
-    ffmpeg -hide_banner -loglevel error -y -i $InputFile @segArgs `
+    & $Ffmpeg -hide_banner -loglevel error -y -i $InputFile @segArgs `
         -map 0:v:0 -an -c:v copy $refNative
     if ($LASTEXITCODE -ne 0) { throw "reference creation failed" }
 }
 if (-not (Test-Path $ref60)) {
-    ffmpeg -hide_banner -loglevel error -y -i $refNative -map 0:v:0 -an `
+    & $Ffmpeg -hide_banner -loglevel error -y -i $refNative -map 0:v:0 -an `
         -vf "select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)'" `
         -fps_mode passthrough -c:v libx264 -crf 0 -preset veryfast $ref60
     if ($LASTEXITCODE -ne 0) { throw "60cap reference creation failed" }
@@ -92,15 +101,22 @@ function Invoke-Test([string]$Label, [string[]]$EncoderArgs, [string]$Ref = $ref
     # NVENC rate control budgets by container framerate; 60cap reference
     # carries 120fps timestamps, halving output size without -r 60 hint
     # (x265 equivalent: fps=60 in x265-params).
-    $extraArgs = @()
-    if ($Label -like "nvenc*60cap*") { $extraArgs = @("-r", "60") }
-    ffmpeg -hide_banner -loglevel error -y -i $Ref -map 0:v:0 -an `
-        @EncoderArgs -b:v $bitrate @extraArgs -fps_mode passthrough $outFile
+    $extraArgs = @(); $fpsMode = "passthrough"
+    if ($Label -like "nvenc*60cap*") {
+        # -r 60 contradicts passthrough; cfr verified to keep the exact
+        # 909-frame sequence of the 60cap reference.
+        $extraArgs = @("-r", "60"); $fpsMode = "cfr"
+    }
+    & $Ffmpeg -hide_banner -loglevel error -y -i $Ref -map 0:v:0 -an `
+        @EncoderArgs -b:v $bitrate @extraArgs -fps_mode $fpsMode $outFile
     $sw.Stop()
     if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $Label"; return }
     $total = [math]::Round($sw.Elapsed.TotalSeconds, 1)
     $bytes = (Get-Item $outFile).Length
     $vmaf = Get-Vmaf $Ref $outFile
+    if (-not ($vmaf -match "^[0-9.]+$")) {
+        Write-Host "FAIL $Label (no VMAF score)"; return
+    }
     "nvenc`t$Label`t$total`t$bytes`t$vmaf" | Add-Content $results
     Write-Host "$Label total=${total}s vmaf=$vmaf bytes=$bytes"
 }
