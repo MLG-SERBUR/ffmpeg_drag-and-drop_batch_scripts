@@ -104,8 +104,8 @@ Invoke-Test "x265_ultrafast_60cap" @(
 $nvencCommon = @(
     "-c:v", "hevc_nvenc", "-preset", "p7",
     "-multipass", "fullres", "-rc-lookahead", "32",
-    "-spatial-aq", "1", "-temporal-aq", "1", "-aq-strength", "8",
-    "-bf", "3", "-b_ref_mode", "middle",
+    "-spatial-aq", "1", "-temporal-aq", "1", "-aq-strength", "10",
+    "-bf", "4", "-b_ref_mode", "middle",
     "-rc", "vbr", "-maxrate", "$bitrate", "-bufsize", "$($bitrate * 2)",
     "-tag:v", "hvc1")
 Invoke-Test "nvenc_p7_hq_60cap" ($nvencCommon + @("-tune", "hq"))
