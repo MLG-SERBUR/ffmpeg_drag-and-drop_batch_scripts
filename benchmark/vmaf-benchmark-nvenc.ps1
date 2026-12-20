@@ -89,8 +89,13 @@ function Invoke-Test([string]$Label, [string[]]$EncoderArgs, [string]$Ref = $ref
     $outFile = Join-Path $dir "out.mp4"
     Write-Host "=== $Label bitrate=$bitrate ==="
     $sw = [System.Diagnostics.Stopwatch]::StartNew()
+    # NVENC rate control budgets by container framerate; 60cap reference
+    # carries 120fps timestamps, halving output size without -r 60 hint
+    # (x265 equivalent: fps=60 in x265-params).
+    $extraArgs = @()
+    if ($Label -like "nvenc*60cap*") { $extraArgs = @("-r", "60") }
     ffmpeg -hide_banner -loglevel error -y -i $Ref -map 0:v:0 -an `
-        @EncoderArgs -b:v $bitrate -fps_mode passthrough $outFile
+        @EncoderArgs -b:v $bitrate @extraArgs -fps_mode passthrough $outFile
     $sw.Stop()
     if ($LASTEXITCODE -ne 0) { Write-Host "FAIL $Label"; return }
     $total = [math]::Round($sw.Elapsed.TotalSeconds, 1)
