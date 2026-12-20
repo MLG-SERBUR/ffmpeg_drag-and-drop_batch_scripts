@@ -136,6 +136,12 @@ Invoke-Test "x265_superfast_60cap" @("-c:v","libx265","-preset","superfast","-ta
 Invoke-Test "x265_medium_native" @("-c:v","libx265","-preset","medium","-tag:v","hvc1","-x265-params","open-gop=1") $refNative
 Invoke-Test "av1_preset8_native" @("-c:v","libsvtav1","-preset","8","-pix_fmt","yuv420p") $refNative
 
+Invoke-Test "nvenc_each_maxgop_60cap" @("-c:v","hevc_nvenc","-preset","p7","-tune","hq","-multipass","disabled","-rc-lookahead","27","-spatial-aq","0","-temporal-aq","0","-bf","4","-b_ref_mode","each","-g","100000","-no-scenecut","1","-pix_fmt","yuv420p","-profile:v","main","-rc","cbr","-maxrate","$bitrate","-bufsize","$($bitrate * 2)","-tag:v","hvc1")
+
+Invoke-Test "nvenc_each_longgop_native" @("-c:v","hevc_nvenc","-preset","p7","-tune","hq","-multipass","disabled","-rc-lookahead","27","-spatial-aq","0","-temporal-aq","0","-bf","4","-b_ref_mode","each","-g","1200","-pix_fmt","yuv420p","-profile:v","main","-rc","cbr","-maxrate","$bitrate","-bufsize","$($bitrate * 2)","-tag:v","hvc1") $refNative
+
+Invoke-Test "nvenc_each_maxgop_native" @("-c:v","hevc_nvenc","-preset","p7","-tune","hq","-multipass","disabled","-rc-lookahead","27","-spatial-aq","0","-temporal-aq","0","-bf","4","-b_ref_mode","each","-g","100000","-no-scenecut","1","-pix_fmt","yuv420p","-profile:v","main","-rc","cbr","-maxrate","$bitrate","-bufsize","$($bitrate * 2)","-tag:v","hvc1") $refNative
+
 Write-Host ""
 Write-Host "=== results ($results) ==="
 Get-Content $results
