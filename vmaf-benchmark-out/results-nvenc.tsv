@@ -1,0 +1,17 @@
+test	preset	total_s	out_bytes	vmaf
+nvenc	x265_ultrafast_60cap	16.9	19142673	89.95308
+nvenc	nvenc_p7_hq_60cap	8.7	20528726	91.93584
+nvenc	nvenc_p7_uhq_60cap	16.4	20462691	93.05907
+nvenc	x265_ultrafast_native	18.5	19204615	85.74214
+nvenc	nvenc_p7_hq_native	15	20302347	87.083916
+nvenc	nvenc_p7_uhq_native	31.3	20448727	88.72698
+nvenc	nvenc_p7_hq_noaq_60cap	7.4	20501760	92.97942
+nvenc	nvenc_p7_hq_noaq_mp_60cap	8.6	20511336	93.00349
+nvenc	nvenc_p7_hq_spatial8_60cap	8.4	20506707	92.272644
+nvenc	nvenc_p7_hq_temporal_60cap	7.6	20492177	92.93157
+nvenc	nvenc_p7_hq_bf5_60cap	7.5	20461848	92.85796
+nvenc	nvenc_p7_hq_each_60cap	7.4	20506424	93.25291
+nvenc	nvenc_p7_hq_longgop_60cap	7.4	20576145	93.17528
+nvenc	nvenc_p7_hq_noaq_native	12.9	20176308	88.52313
+nvenc	nvenc_p7_uhq_clean_60cap	14.5	20485390	92.91193
+nvenc	nvenc_p7_uhq_clean_native	27.3	20428287	88.42728
