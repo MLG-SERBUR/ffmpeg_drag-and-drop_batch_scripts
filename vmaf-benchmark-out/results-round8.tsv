@@ -1,0 +1,7 @@
+test	preset	total_s	out_bytes	vmaf	xpsnr_y
+round8	nvenc_vbr_max1_buf64_native	32.7	23686745	58.502472	23.3083
+round8	nvenc_vbr_max1_buf64_60cap	22.7	23922387	68.03344	24.9543
+round8	nvenc_vbr_max2_buf64_native	32.6	22083085	62.1578	23.8791
+round8	nvenc_vbr_max2_buf64_60cap	22.7	21497026	70.27479	25.2542
+round8	nvenc_vbr_max4_buf64_native	32.7	22069038	61.939964	23.8643
+round8	nvenc_vbr_max4_buf64_60cap	22.7	21492585	70.16609	25.2487
