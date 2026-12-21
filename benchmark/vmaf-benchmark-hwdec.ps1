@@ -106,7 +106,8 @@ function Invoke-Test([string]$Label, [string[]]$EncoderArgs, [string]$Ref = $ref
     # build whose NVENC API matches the installed driver.
     $exe = if ($Label -like "nvenc*") { "ffmpeg8" } else { "ffmpeg" }
     $preArgs = @()
-    if ($Label -like "*hwdec*") { $preArgs = @("-hwaccel", "cuda") }
+    if ($Label -like "*hwdec_zerocopy*") { $preArgs = @("-hwaccel", "cuda", "-hwaccel_output_format", "cuda") }
+    elseif ($Label -like "*hwdec*") { $preArgs = @("-hwaccel", "cuda") }
     & $exe -hide_banner -loglevel error -y @preArgs -i $Ref -map 0:v:0 -an `
         @EncoderArgs -b:v $bitrate @extraArgs -fps_mode $fpsMode $outFile
     $sw.Stop()
@@ -122,6 +123,7 @@ function Invoke-Test([string]$Label, [string[]]$EncoderArgs, [string]$Ref = $ref
 }
 
 
+Invoke-Test "nvenc_each_longgop_native_hwdec_zerocopy" @("-c:v","hevc_nvenc","-preset","p7","-tune","hq","-multipass","disabled","-rc-lookahead","27","-spatial-aq","0","-temporal-aq","0","-bf","4","-b_ref_mode","each","-g","1200","-profile:v","main","-rc","cbr","-maxrate","$bitrate","-bufsize","$($bitrate * 2)","-tag:v","hvc1") $refNative
 Invoke-Test "nvenc_each_longgop_native_hwdec" @("-c:v","hevc_nvenc","-preset","p7","-tune","hq","-multipass","disabled","-rc-lookahead","27","-spatial-aq","0","-temporal-aq","0","-bf","4","-b_ref_mode","each","-g","1200","-pix_fmt","yuv420p","-profile:v","main","-rc","cbr","-maxrate","$bitrate","-bufsize","$($bitrate * 2)","-tag:v","hvc1") $refNative
 
 Write-Host ""
