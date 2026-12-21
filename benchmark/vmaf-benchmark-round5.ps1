@@ -145,7 +145,7 @@ function Invoke-Test([string]$Label, [string[]]$EncoderArgs, [string]$Ref = $ref
 # Overhead-accounted VBR: 0.9x target bitrate, maxrate/bufsize
 # scaled with it. Unscaled overshoot was +8.25% native, +5.38% 60cap
 # (video bytes vs 20.4MB cap).
-Invoke-Test "nvenc_vbr_max2_s90_native" @("-c:v","hevc_nvenc","-preset","p7","-tune","hq","-multipass","disabled","-rc-lookahead","27","-spatial-aq","0","-temporal-aq","0","-bf","4","-b_ref_mode","each","-g","100000","-no-scenecut","1","-pix_fmt","yuv420p","-profile:v","main","-rc","vbr","-maxrate","$([math]::Floor($bitrate * 0.9 * 2))","-bufsize","$([math]::Floor($bitrate * 0.9 * 4))","-tag:v","hvc1") $refNative 0.9
+Invoke-Test "nvenc_vbr_max2_s90_la32_native" @("-c:v","hevc_nvenc","-preset","p7","-tune","hq","-multipass","disabled","-rc-lookahead","32","-spatial-aq","0","-temporal-aq","0","-bf","4","-b_ref_mode","each","-g","100000","-no-scenecut","1","-pix_fmt","yuv420p","-profile:v","main","-rc","vbr","-maxrate","$([math]::Floor($bitrate * 0.9 * 2))","-bufsize","$([math]::Floor($bitrate * 0.9 * 4))","-tag:v","hvc1") $refNative 0.9
 Invoke-Test "nvenc_vbr_max2_s90_60cap" @("-c:v","hevc_nvenc","-preset","p7","-tune","hq","-multipass","disabled","-rc-lookahead","27","-spatial-aq","0","-temporal-aq","0","-bf","4","-b_ref_mode","each","-g","100000","-no-scenecut","1","-pix_fmt","yuv420p","-profile:v","main","-rc","vbr","-maxrate","$([math]::Floor($bitrate * 0.9 * 2))","-bufsize","$([math]::Floor($bitrate * 0.9 * 4))","-tag:v","hvc1") $ref60 0.9
 
 # 2-pass comparison vs overhead VBR above. NVENC multipass fullres
