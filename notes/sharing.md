@@ -17,17 +17,18 @@ Findings:
 - Hardware decode (`-hwaccel cuda`) is nearly same speed, byte-identical output. Zero-copy (`-hwaccel_output_format cuda`) was the same again. The older CUVID decoders (`hevc_cuvid`) use the same NVDEC hardware and only add decode-time crop/resize/deinterlace. Turing cannot AV1-decode; that falls back to CPU.
 - NVENC overshoots the cap by about 0.5-2.5% before audio; x265 single pass undershoots about 5%.
 - A timestamp-select fps cap quantizes to a divisor of the source rate on VFR (80fps sections became 40fps). Use `fps=60` CFR for a cap.
-  - Timestamp select was `-filter:v select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)' -fps_mode passthrough`: keep a frame only if at least 16.5ms passed since the last kept frame, preserving VFR timing and never duplicating. On a clean 120fps source that keeps every other frame, exactly 60fps. On VFR sections running at 80fps (12.5ms spacing), one frame is too soon (12.5ms < 16.5ms) and the next is kept at 25ms, so the cap becomes 40fps. The kept rate is always a divisor of the local source rate, never 60 unless the source divides evenly. `fps=60` instead resamples onto a 60fps CFR grid, duplicating or dropping as needed.
+  - Timestamp select was `-filter:v select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)' -fps_mode passthrough`: keep a frame only if at least 16.5ms passed since the last kept frame, preserving VFR timing and never duplicating. On a clean 120fps source that keeps every other frame, exactly 60fps. On VFR sections running at 80fps (12.5ms spacing), one frame is too soon (12.5ms < 16.5ms) and the next is kept at 25ms, so the cap becomes 40fps. The kept rate is always a divisor of the local source rate, never 60 unless the source divides evenly
+  - `fps=60` instead resamples onto a 60fps CFR grid, duplicating or dropping as needed.
 - Driver floor is set by the ffmpeg build's nv-codec-headers, not ffmpeg itself: the system build needed driver 610+, so NVENC rows use `ffmpeg8` (BtbN n8.1, SDK 13.0) on driver 591.86.
 
 Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), single pass, 20MB cap, video only in the tables below.
 
-1. 39.1s Marvel Rivals clip: Nvidia Shadowplay, 1080p120, H.264, 75.1Mb/s, 10ms max frame gap. Bitrate at cap about 4,173k.
-2. 15.16s clip from Medal: Marvel Rivals, 15.16s, 1080p120, HEVC 25Mb/s. Bitrate at cap about 10,765k.
+1. 39.1s Marvel Rivals clip: Nvidia Shadowplay, 1080p120, H.264, 75.1Mbps, 10ms max frame gap. Calculated bitrate target 4,173k.
+2. 15.16s clip from Medal: Marvel Rivals, 15.16s, 1080p120, HEVC 25Mbps. Calculated bitrate target 10,765k.
 
 ---
 
-## Shadowplay clip sorted test data (time ascending):
+## 39 second clip:
 
 | preset | time (s) | size (bytes) | VMAF | XPSNR Y/U/V |
 |---|---|---|---|---|
@@ -44,7 +45,7 @@ Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), sin
 
 Hardware decode rows are the each+longgop native encode with `-hwaccel cuda` (download) and `-hwaccel cuda -hwaccel_output_format cuda` (zero-copy); CPU decode is the plain each+longgop native row. Same size, VMAF and XPSNR.
 
-## Medal clip sorted test data (time ascending):
+## 15 second clip:
 
 | preset | time (s) | size (bytes) | VMAF | SSIMULACRA2 | CVVDP (JOD) |
 |---|---|---|---|---|---|
