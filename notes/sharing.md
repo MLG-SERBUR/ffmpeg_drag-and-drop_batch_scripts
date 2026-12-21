@@ -23,8 +23,8 @@ Findings:
 
 Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), single pass, 20MB cap, video only in the tables below.
 
-1. 39.1s Marvel Rivals clip: Nvidia Shadowplay, 1080p120, H.264, 75.1Mbps, 10ms max frame gap. Calculated bitrate target 4,173k.
-2. 15.16s clip from Medal: Marvel Rivals, 15.16s, 1080p120, HEVC 25Mbps. Calculated bitrate target 10,765k.
+1. 39.1s Marvel Rivals clip: Nvidia Shadowplay, 1080p120, H.264, 75.1Mbps, 10ms max frame gap. Calculated bitrate target 4,077k.
+2. 15.16s clip from Medal: Marvel Rivals, 15.16s, 1080p120, HEVC 25Mbps. Calculated bitrate target 10,669k.
 
 ---
 
