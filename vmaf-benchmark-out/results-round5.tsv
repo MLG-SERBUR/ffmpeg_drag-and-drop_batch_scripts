@@ -1,0 +1,5 @@
+test	preset	total_s	out_bytes	vmaf	xpsnr_y
+round5	nvenc_vbr_max2_s90_la32_native	32.7	19895909	59.291836	
+round5	nvenc_vbr_max2_s90_60cap	22.8	19261006	67.76093	
+round5	nvenc_vbr_max2_multipass_native	38.5	22102006	62.58917	
+round5	nvenc_vbr_max2_multipass_60cap	23.1	21483789	70.46065	
