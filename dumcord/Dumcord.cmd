@@ -13,7 +13,7 @@ if "%VIDEO_ENCODER%"=="" (
     REM iOS requires -tag:v hvc1
     set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -tag:v hvc1"
 )
-if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg -hwaccel cuda"
+if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg"
 if "%AUDIO_ENCODER%"==""    set "AUDIO_ENCODER=aac -map 0:a:0?"
 REM CPU filters cannot take CUDA frames: drop zero-copy if any set.
 if defined VIDEO_FILTERS set "INPUT_OPTIONS=%INPUT_OPTIONS: -hwaccel_output_format cuda=%"
