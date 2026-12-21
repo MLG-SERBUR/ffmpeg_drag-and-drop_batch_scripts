@@ -13,21 +13,19 @@ REM system ffmpeg and hardware decode with download, since CPU
 REM encoders cannot take CUDA frames. Hardware decode frees CPU
 REM while multitasking; benchmarked equal speed, identical output.
 if "%VIDEO_ENCODER%"=="" (
-    if "%FFMPEG%"=="" set "FFMPEG=ffmpeg8"
-    if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=-hwaccel cuda -hwaccel_output_format cuda"
+    if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg8 -hwaccel cuda -hwaccel_output_format cuda"
+    set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -tag:v hvc1"
 )
 REM iOS requires -tag:v hvc1
-if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -tag:v hvc1"
-if "%FFMPEG%"==""           set "FFMPEG=ffmpeg"
-if "%INPUT_OPTIONS%"==""          set "INPUT_OPTIONS=-hwaccel cuda"
+if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg -hwaccel cuda"
 if "%AUDIO_ENCODER%"==""    set "AUDIO_ENCODER=aac -map 0:a:0?"
 REM No fps cap by default. For a cap use fps=60 CFR; timestamp
 REM select quantizes to a divisor of the source rate on VFR.
 if not defined FPS_FILTER set "FPS_FILTER=none"
 if "%FPS_FILTER%"=="none" set "FPS_FILTER="
 REM CPU filters cannot take CUDA frames: drop zero-copy if any set.
-if defined VIDEO_FILTERS set "INPUT_OPTIONS=-hwaccel cuda"
-if not "%FPS_FILTER%"=="" set "INPUT_OPTIONS=-hwaccel cuda"
+if defined VIDEO_FILTERS set "INPUT_OPTIONS=%INPUT_OPTIONS: -hwaccel_output_format cuda=%"
+if not "%FPS_FILTER%"=="" set "INPUT_OPTIONS=%INPUT_OPTIONS: -hwaccel_output_format cuda=%"
 if "%OUTPUT_SUFFIX%"==""    set "OUTPUT_SUFFIX=_dumcord"
 if "%OUTPUT_EXT%"==""       set "OUTPUT_EXT=.mp4"
 if "%VIDEO_TIMING_OPTIONS%"=="" set "VIDEO_TIMING_OPTIONS=-copyts -copytb 1 -enc_time_base demux -fps_mode passthrough"
@@ -74,7 +72,7 @@ echo.
 
 
 echo --- Running Single Pass ---
-%FFMPEG% -hide_banner -y %INPUT_OPTIONS% -i "%~1" ^
+%INPUT_OPTIONS% -hide_banner -y -i "%~1" ^
 -map 0:V:0 ^
 -c:v %VIDEO_ENCODER% -b:v %video_bitrate% -maxrate %video_bitrate% -bufsize %bufsize% %VIDEO_TIMING_OPTIONS% ^
 %FPS_FILTER% %VIDEO_FILTERS% ^
