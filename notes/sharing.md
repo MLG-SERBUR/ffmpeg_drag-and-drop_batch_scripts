@@ -1,6 +1,6 @@
 # GPU encoding quality at a fixed size cap
 
-Recommended option for compressing gaming clips to a 20MB cap (Discord) as fast as possible with minimal loss in quality
+Recommended encoding options for compressing gaming clips to a 20MB cap (Discord) as fast as possible with minimal loss in quality and reasonable compatibilty (H265).
 
 ## Fastest, best quality per second:
 
@@ -21,9 +21,8 @@ Findings:
 
 Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), single pass, 20MB cap, video only in the tables below.
 
-Round2 clip from Medal: Marvel Rivals, 15.16s, 1080p120, HEVC 25Mb/s. Bitrate at cap about 10,669k after 96k audio.
-
-Round3 clip from Nvidia Shadowplay: Marvel Rivals, 39.1s, 1080p120, 75.1Mb/s, 10ms max frame gap. Bitrate at cap about 4,077k.
+1. 39.1s Marvel Rivals clip: Nvidia Shadowplay, 1080p120, 75.1Mb/s, 10ms max frame gap. Bitrate at cap about 4,077k.
+2. 15.16s clip from Medal: Marvel Rivals, 15.16s, 1080p120, HEVC 25Mb/s. Bitrate at cap about 10,669k after 96k audio.
 
 ---
 
