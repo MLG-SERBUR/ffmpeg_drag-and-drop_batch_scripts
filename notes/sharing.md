@@ -28,24 +28,41 @@ Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), sin
 
 ---
 
-## 39 second clip:
+## 39 second clip, native fps:
+
+| preset | time (s) | size (bytes) | VMAF | XPSNR Y/U/V |
+|---|---|---|---|---|
+| nvenc_each_longgop_native_hwdec_zerocopy | 32.2 | 19997140 | 59.17983 | 23.5685/30.3420/30.7032 |
+| nvenc_each_longgop_native_hwdec | 32.5 | 19997140 | 59.17983 | 23.5685/30.3420/30.7032 |
+| nvenc_each_longgop_native | 32.6 | 19997140 | 59.17983 | 23.5685/30.3420/30.7032 |
+| nvenc_each_maxgop_native | 32.7 | 20028788 | 60.04568 | 23.6670/30.3788/30.7476 |
+| av1_preset8_native | 53.2 | 20189871 | 66.98218 | 24.6438/31.1928/31.3756 |
+| nvenc_p7_uhq_native | 79.9 | 20032319 | 57.902096 | 23.6398/30.3849/30.7499 |
+
+## 39 second clip, 60fps cap:
 
 | preset | time (s) | size (bytes) | VMAF | XPSNR Y/U/V |
 |---|---|---|---|---|
 | nvenc_each_maxgop_60cap | 23 | 20215078 | 69.03581 | 25.1424/31.7543/32.0385 |
 | nvenc_each_longgop_60cap | 24.9 | 20201881 | 68.490204 | 25.0712/31.7482/32.0297 |
-| nvenc_each_longgop_native_hwdec_zerocopy | 32.2 | 19997140 | 59.17983 | 23.5685/30.3420/30.7032 |
-| nvenc_each_longgop_native_hwdec | 32.5 | 19997140 | 59.17983 | 23.5685/30.3420/30.7032 |
-| nvenc_each_longgop_native | 32.6 | 19997140 | 59.17983 | 23.5685/30.3420/30.7032 |
-| nvenc_each_maxgop_native | 32.7 | 20028788 | 60.04568 | 23.6670/30.3788/30.7476 |
 | x265_ultrafast_60cap | 45.2 | 20701993 | 66.319626 | 24.7830/31.7963/32.0984 |
-| av1_preset8_native | 53.2 | 20189871 | 66.98218 | 24.6438/31.1928/31.3756 |
 | x265_superfast_60cap | 53.9 | 20667489 | 69.21631 | 25.0464/31.8201/32.1438 |
-| nvenc_p7_uhq_native | 79.9 | 20032319 | 57.902096 | 23.6398/30.3849/30.7499 |
 
 Hardware decode rows are the each+longgop native encode with `-hwaccel cuda` (download) and `-hwaccel cuda -hwaccel_output_format cuda` (zero-copy); CPU decode is the plain each+longgop native row. Same size, VMAF and XPSNR.
 
-## 15 second clip:
+## 15 second clip, native fps:
+
+| preset | time (s) | size (bytes) | VMAF | SSIMULACRA2 | CVVDP (JOD) |
+|---|---|---|---|---|---|
+| nvenc_p7_hq_noaq_native | 12.9 | 20176308 | 88.52313 | - | - |
+| nvenc_p7_hq_native | 15 | 20302347 | 87.083916 | - | - |
+| x265_ultrafast_native | 18.5 | 19204615 | 85.74214 | - | - |
+| av1_preset8_native | 20.4 | 20876527 | 91.22691 | 42.17 | 9.9199 |
+| nvenc_p7_uhq_clean_native | 27.3 | 20428287 | 88.42728 | - | - |
+| nvenc_p7_uhq_native | 31.3 | 20448727 | 88.72698 | - | - |
+| x265_medium_native | 51.9 | 19055425 | 89.13371 | 35.41 | 9.9183 |
+
+## 15 second clip, 60fps cap:
 
 | preset | time (s) | size (bytes) | VMAF | SSIMULACRA2 | CVVDP (JOD) |
 |---|---|---|---|---|---|
@@ -58,18 +75,9 @@ Hardware decode rows are the each+longgop native encode with `-hwaccel cuda` (do
 | nvenc_p7_hq_spatial8_60cap | 8.4 | 20506707 | 92.272644 | - | - |
 | nvenc_p7_hq_noaq_mp_60cap | 8.6 | 20511336 | 93.00349 | - | - |
 | nvenc_p7_hq_60cap | 8.7 | 20528726 | 91.93584 | - | - |
-| nvenc_p7_hq_noaq_native | 12.9 | 20176308 | 88.52313 | - | - |
 | nvenc_p7_uhq_clean_60cap | 14.5 | 20485390 | 92.91193 | - | - |
-| nvenc_p7_hq_native | 15 | 20302347 | 87.083916 | - | - |
 | nvenc_p7_uhq_60cap | 16.4 | 20462691 | 93.05907 | - | - |
 | x265_ultrafast_60cap | 16.9 | 19142673 | 89.95308 | - | - |
-| x265_ultrafast_native | 18.5 | 19204615 | 85.74214 | - | - |
-| av1_preset8_native | 20.4 | 20876527 | 91.22691 | 42.17 | 9.9199 |
 | x265_superfast_60cap | 20.8 | 19089107 | 91.59215 | 35.01 | 9.8907 |
-| nvenc_p7_uhq_clean_native | 27.3 | 20428287 | 88.42728 | - | - |
-| nvenc_p7_uhq_native | 31.3 | 20448727 | 88.72698 | - | - |
-| x265_medium_native | 51.9 | 19055425 | 89.13371 | 35.41 | 9.9183 |
-
 
 SSIMULACRA2: 5 sampled frames averaged. CVVDP: 540p downscale, 3s segment. CVVDP near-ties all four; the perceptual metric sees far less difference than VMAF/SSIMULACRA2.
-
