@@ -89,7 +89,7 @@ function Get-Vmaf([string]$Ref, [string]$Distorted) {
 
 function Get-Xpsnr([string]$Ref, [string]$Distorted) {
     $out = ffmpeg -hide_banner -i $Distorted -i $Ref -lavfi \
-        "[0:v]setpts=PTS-STARTPTS[dis];[1:v]setpts=PTS-STARTPTS[ref];[dis][ref]xpsnr" \
+        "[0:v]setpts=PTS-STARTPTS[dis];[1:v]setpts=PTS-STARTPTS[ref];[dis][ref]xpsnr" `
         -f null - 2>&1
     if ($out -match "XPSNR y: ([0-9.]+)") { return $Matches[1] }
     return ""
