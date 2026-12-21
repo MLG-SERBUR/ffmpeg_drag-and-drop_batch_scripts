@@ -20,12 +20,16 @@ if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -m
 if "%FFMPEG%"==""           set "FFMPEG=ffmpeg8"
 REM Hardware decode frees CPU while multitasking; benchmarked equal
 REM speed, byte-identical output.
-if "%HWACCEL%"==""          set "HWACCEL=-hwaccel cuda"
+if "%HWACCEL%"==""          set "HWACCEL=-hwaccel cuda -hwaccel_output_format cuda"
 if "%AUDIO_ENCODER%"==""    set "AUDIO_ENCODER=aac -map 0:a:0?"
 REM No fps cap by default. For a cap use fps=60 CFR; timestamp
 REM select quantizes to a divisor of the source rate on VFR.
 if not defined FPS_FILTER set "FPS_FILTER=none"
 if "%FPS_FILTER%"=="none" set "FPS_FILTER="
+REM CPU filters cannot take CUDA frames: drop zero-copy if any set.
+if defined VIDEO_FILTERS set "HWACCEL=-hwaccel cuda"
+if defined VIDEO_FILTERS_P2 set "HWACCEL=-hwaccel cuda"
+if not "%FPS_FILTER%"=="" set "HWACCEL=-hwaccel cuda"
 if "%OUTPUT_SUFFIX%"==""    set "OUTPUT_SUFFIX=_dumcord"
 if "%OUTPUT_EXT%"==""       set "OUTPUT_EXT=.mp4"
 if "%VIDEO_TIMING_OPTIONS%"=="" set "VIDEO_TIMING_OPTIONS=-copyts -copytb 1 -enc_time_base demux -fps_mode passthrough"
