@@ -8,8 +8,6 @@ Recommended encoding options for compressing gaming clips to a 20MB cap (Discord
 -hwaccel cuda -c:v hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -b:v <bitrate> -maxrate <bitrate> -bufsize <2x bitrate> -tag:v hvc1
 ```
 
-This is now the `dumcord/Dumcord.cmd` default, native fps. Add `-filter:v fps=60 -fps_mode cfr` for a 60fps cap: at the same bitrate the capped encode scores much higher per frame, but dropped frames are not penalized by VMAF and cadence loss is real.
-
 Findings:
 
 - AQ hurts: spatial AQ -0.71 VMAF, temporal AQ -0.05, against no-AQ at the same speed.
