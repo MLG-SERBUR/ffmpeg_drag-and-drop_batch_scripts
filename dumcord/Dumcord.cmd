@@ -1,13 +1,8 @@
 @echo off
-REM Encoding with 20MB dumcord limit. Default: NVENC HEVC p7 hq,
-REM b_ref_mode each, max GOP, AQ off, 1 pass, native fps
-REM (benchmark round3: benchmark/vmaf-benchmark-round3.ps1).
-REM Set FPS_FILTER=-filter:v fps=60 for a 60fps CFR cap.
-REM NVENC rows need ffmpeg8
-REM (system ffmpeg build requires a newer driver).
+REM Encoding with 20MB dumcord limit.
 
 if "%TARGET_SIZE_BYTES%"=="" set "TARGET_SIZE_BYTES=20400000"
-if "%AUDIO_BITRATE%"==""    set "AUDIO_BITRATE=96000"
+if "%AUDIO_BITRATE%"==""    set "AUDIO_BITRATE=64000"
 if "%DUMCORD_OUTPUT_DIR%"=="" set "DUMCORD_OUTPUT_DIR=D:\Dumcord_Output"
 if "%COPY_TO_CLIPBOARD%"=="" set "COPY_TO_CLIPBOARD=1"
 if "%AUTO_OPEN_EXPLORER%"=="" set "AUTO_OPEN_EXPLORER=1"
