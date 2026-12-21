@@ -11,7 +11,7 @@ REM Use ffmpeg8 for NVENC encoder due to using older driver
 if "%VIDEO_ENCODER%"=="" (
     if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg8 -hwaccel cuda -hwaccel_output_format cuda"
     REM iOS requires -tag:v hvc1
-    set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -tag:v hvc1"
+    set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -profile:v main -rc vbr -tag:v hvc1"
 )
 if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg"
 if "%AUDIO_ENCODER%"==""    set "AUDIO_ENCODER=aac -map 0:a:0?"
@@ -49,7 +49,7 @@ REM Use PowerShell to handle the floating-point math accurately
 REM Formula: ((TargetBytes * 8) / DurationInSeconds) - AudioBitrate
 for /f %%A in ('powershell -NoProfile -Command "[math]::Floor(((%TARGET_SIZE_BYTES% * 8) / %seconds%) - %AUDIO_BITRATE%)"') do set "video_bitrate=%%A"
 
-set /a bufsize=video_bitrate*2
+set /a bufsize=video_bitrate*4
 echo Target Video Bitrate: %video_bitrate%
 echo Audio Bitrate: %AUDIO_BITRATE%
 if defined VIDEO_FILTERS echo Filters Applied: %VIDEO_FILTERS%
