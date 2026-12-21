@@ -13,7 +13,6 @@ Findings:
 - AQ hurts: spatial AQ -0.71 VMAF, temporal AQ -0.05, against no-AQ at the same speed.
 - `b_ref_mode each` and long/max GOP each add quality at no speed cost, and they stack. Max GOP (`-g 100000 -no-scenecut 1`) beat long GOP. Long GOP cost is seeking lag.
 - Hardware decode (`-hwaccel cuda -hwaccel_output_format cuda`) is nearly same speed, byte-identical output. Zero-copy (`-hwaccel_output_format cuda`) was the same again. The older CUVID decoders (`hevc_cuvid`) use the same NVDEC hardware and only add decode-time crop/resize/deinterlace. Turing cannot AV1-decode; that falls back to CPU.
-- NVENC overshoots the cap by about 0.5-2.5% before audio; x265 single pass undershoots about 5%.
 - A timestamp-select fps cap quantizes to a divisor of the source rate on VFR (80fps sections became 40fps). Use `fps=60` CFR for a cap.
   - Timestamp select was `-filter:v select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)' -fps_mode passthrough`: keep a frame only if at least 16.5ms passed since the last kept frame, preserving VFR timing and never duplicating. On a clean 120fps source that keeps every other frame, exactly 60fps. On VFR sections running at 80fps (12.5ms spacing), one frame is too soon (12.5ms < 16.5ms) and the next is kept at 25ms, so the cap becomes 40fps. The kept rate is always a divisor of the local source rate, never 60 unless the source divides evenly
   - `fps=60` instead resamples onto a 60fps CFR grid, duplicating or dropping as needed.
@@ -80,12 +79,13 @@ Hardware decode rows are the each+longgop native encode with `-hwaccel cuda -hwa
 
 SSIMULACRA2: 5 sampled frames averaged. CVVDP: 540p downscale, 3s segment. CVVDP near-ties all four; the perceptual metric sees far less difference than VMAF/SSIMULACRA2.
 
-## Overhead accounting (39 second clip, 2026-12-21):
-Rate-control variants on the each+maxgop baseline. Target bitrate is a soft goal; maxrate (decoder-buffer refill rate) and bufsize (buffer capacity, initial fullness allows bursts above maxrate) are the hard clamps. Looser clamps overshoot and do not buy quality at equal size.
-- VBR max1 buf4 fits (-1.17% native, -0.18% 60cap vs cap, before audio) with best fitting VMAF. Now the Dumcord default.
+## Accounting for Overhead
+
+Rate-control variants on the each+maxgop baseline with only the 39 second clip. Target bitrate is a soft goal; maxrate (decoder-buffer refill rate) and bufsize (buffer capacity, initial fullness allows bursts above maxrate) are the hard clamps. Looser clamps overshoot with no quality improvement.
+
+- VBR max1 buf4 fits (-1.17% native, -0.18% 60cap vs cap, before audio) with best fitting VMAF.
 - VBR max2 overshoots +8.25%/+5.38%; scaled down to fit it roughly ties max1 buf4. Multipass adds ~0.2-0.4 VMAF, same overshoot, slower.
 - Infinite buf (buf64) max1 overshoots +16% with worse VMAF than buf4. Bufsize is load-bearing.
-- `-pix_fmt yuv420p` breaks zero-copy CUDA decode outright; removed.
 
 ### Fits cap, sorted by VMAF:
 
