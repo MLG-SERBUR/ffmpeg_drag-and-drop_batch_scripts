@@ -66,8 +66,7 @@ if (-not (Test-Path $refNative)) {
 }
 if (-not (Test-Path $ref60)) {
     ffmpeg -hide_banner -loglevel error -y -i $refNative -map 0:v:0 -an `
-        -vf "select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)'" `
-        -fps_mode passthrough -c:v libx264 -crf 0 -preset veryfast $ref60
+        -vf "fps=60" -fps_mode cfr -c:v libx264 -crf 0 -preset veryfast $ref60
     if ($LASTEXITCODE -ne 0) { throw "60cap reference creation failed" }
 }
 
