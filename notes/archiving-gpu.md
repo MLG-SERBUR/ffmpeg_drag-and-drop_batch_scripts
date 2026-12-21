@@ -4,29 +4,26 @@ Recommended option for compressing gaming clips to a 20MB cap (Discord) as fast 
 
 ## Fastest, best quality per second:
 
-1. `-hwaccel cuda -c:v hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -b:v <bitrate> -maxrate <bitrate> -bufsize <2x bitrate> -tag:v hvc1`
+```
+-hwaccel cuda -c:v hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -b:v <bitrate> -maxrate <bitrate> -bufsize <2x bitrate> -tag:v hvc1
+```
 
 This is now the `dumcord/Dumcord.cmd` default, native fps. Add `-filter:v fps=60 -fps_mode cfr` for a 60fps cap: at the same bitrate the capped encode scores much higher per frame, but dropped frames are not penalized by VMAF and cadence loss is real.
 
 Findings:
 
-- NVENC p7 hq beats x265 ultrafast/superfast on both speed and VMAF at the cap, and x265 medium native is dominated (slower and worse). AV1 preset 8 native is the quality king if compatibility allows (Discord AV1 is hardware-gated: iPhone 15 Pro and later decode it, earlier iPhones do not) and time allows.
-- AQ hurts: spatial AQ -0.71 VMAF, temporal AQ -0.05, against no-AQ at the same speed. `b_ref_mode each` and long/max GOP each add quality at no speed cost, and they stack. Max GOP (`-g 100000 -no-scenecut 1`) beat long GOP at both native and 60cap. Long GOP cost is seeking lag, minor on short clips.
-- UHQ (`-preset p7 -tune uhq`) won a blind visual test on the Medal clip (UHQ > no-AQ > AV1 preset 8) despite lower VMAF/XPSNR than AV1, but on the clean round3 source it was slowest and worst VMAF. Metrics reward fidelity to the source including its artifacts; eyes reward cleanliness. Do not pick UHQ from the Medal result alone.
-- Hardware decode (`-hwaccel cuda`) is free: same speed, byte-identical output, CPU left for multitasking. Zero-copy (`-hwaccel_output_format cuda`) was the same again. The older CUVID decoders (`hevc_cuvid`) use the same NVDEC hardware and only add decode-time crop/resize/deinterlace. Turing cannot AV1-decode; that falls back to CPU.
-- NVENC overshoots the cap by about 0.5-2.5% before audio; x265 single pass undershoots about 5%. Leave bitrate margin if the cap is hard.
+- AQ hurts: spatial AQ -0.71 VMAF, temporal AQ -0.05, against no-AQ at the same speed.
+- `b_ref_mode each` and long/max GOP each add quality at no speed cost, and they stack. Max GOP (`-g 100000 -no-scenecut 1`) beat long GOP. Long GOP cost is seeking lag.
+- Hardware decode (`-hwaccel cuda`) is nearly same speed, byte-identical output. Zero-copy (`-hwaccel_output_format cuda`) was the same again. The older CUVID decoders (`hevc_cuvid`) use the same NVDEC hardware and only add decode-time crop/resize/deinterlace. Turing cannot AV1-decode; that falls back to CPU.
+- NVENC overshoots the cap by about 0.5-2.5% before audio; x265 single pass undershoots about 5%.
 - A timestamp-select fps cap quantizes to a divisor of the source rate on VFR (80fps sections became 40fps). Use `fps=60` CFR for a cap.
 - Driver floor is set by the ffmpeg build's nv-codec-headers, not ffmpeg itself: the system build needed driver 610+, so NVENC rows use `ffmpeg8` (BtbN n8.1, SDK 13.0) on driver 591.86.
 
-Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), single pass, 20,400,000 byte cap, video only in the tables below.
+Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), single pass, 20MB cap, video only in the tables below.
 
-Medal clip: Marvel Rivals, 15.16s, 1080p120, HEVC 25Mb/s. Bitrate at cap about 10,669k after 96k audio. This source is thin; rankings there flatter smoothing encoders.
+Round2 clip from Medal: Marvel Rivals, 15.16s, 1080p120, HEVC 25Mb/s. Bitrate at cap about 10,669k after 96k audio.
 
-Round3 clip: Marvel Rivals NVIDIA DVR, 39.1s, 1080p, 75.1Mb/s, 10ms max frame gap. Bitrate at cap about 4,077k, a much harsher regime.
-
-SSIMULACRA2 (5 sampled frames averaged, Medal clip): nvenc_each_longgop_60cap 42.49, av1_preset8_native 42.17, x265_medium_native 35.41, x265_superfast_60cap 35.01.
-
-CVVDP (540p downscale, 3s segment, JOD, Medal clip): av1_preset8_native 9.9199, x265_medium_native 9.9183, nvenc_each_longgop_60cap 9.8932, x265_superfast_60cap 9.8907. Near tie; the perceptual metric sees far less difference than VMAF/SSIMULACRA2.
+Round3 clip from Nvidia Shadowplay: Marvel Rivals, 39.1s, 1080p120, 75.1Mb/s, 10ms max frame gap. Bitrate at cap about 4,077k.
 
 ---
 
