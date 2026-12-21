@@ -7,7 +7,6 @@ if "%DUMCORD_OUTPUT_DIR%"=="" set "DUMCORD_OUTPUT_DIR=D:\Dumcord_Output"
 if "%COPY_TO_CLIPBOARD%"=="" set "COPY_TO_CLIPBOARD=1"
 if "%AUTO_OPEN_EXPLORER%"=="" set "AUTO_OPEN_EXPLORER=1"
 if "%USE_SOURCE_FOLDER_OUTPUT%"=="" set "USE_SOURCE_FOLDER_OUTPUT=0"
-REM iOS requires -tag:v hvc1
 REM Default NVENC encoder needs ffmpeg8 (driver floor) and takes
 REM zero-copy CUDA frames. Wrappers setting their own encoder get
 REM system ffmpeg and hardware decode with download, since CPU
@@ -17,6 +16,7 @@ if "%VIDEO_ENCODER%"=="" (
     if "%FFMPEG%"=="" set "FFMPEG=ffmpeg8"
     if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=-hwaccel cuda -hwaccel_output_format cuda"
 )
+REM iOS requires -tag:v hvc1
 if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -tag:v hvc1"
 if "%FFMPEG%"==""           set "FFMPEG=ffmpeg"
 if "%INPUT_OPTIONS%"==""          set "INPUT_OPTIONS=-hwaccel cuda"
