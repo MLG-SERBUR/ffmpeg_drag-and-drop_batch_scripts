@@ -1,0 +1,3 @@
+test	preset	total_s	out_bytes	vmaf
+hwdec	nvenc_each_longgop_native_hwdec_zerocopy	32.2	19997140	59.17983
+hwdec	nvenc_each_longgop_native_hwdec	32.5	19997140	59.17983

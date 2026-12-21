@@ -1,0 +1,9 @@
+test	preset	total_s	out_bytes	vmaf
+round3	nvenc_each_longgop_native	32.6	19997140	59.17983
+round3	nvenc_each_maxgop_native	32.7	20028788	60.04568
+round3	nvenc_p7_uhq_native	79.9	20032319	57.902096
+round3	av1_preset8_native	53.2	20189871	66.98218
+round3	nvenc_each_longgop_60cap	24.9	20201881	68.490204
+round3	nvenc_each_maxgop_60cap	23	20215078	69.03581
+round3	x265_ultrafast_60cap	45.2	20701993	66.319626
+round3	x265_superfast_60cap	53.9	20667489	69.21631
