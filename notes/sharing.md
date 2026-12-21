@@ -87,67 +87,52 @@ Rate-control variants on the each+maxgop baseline. Target bitrate is a soft goal
 - Infinite buf (buf64) max1 overshoots +16% with worse VMAF than buf4. Bufsize is load-bearing.
 - `-pix_fmt yuv420p` breaks zero-copy CUDA decode outright; removed.
 
-### Round 4:
+### Fits cap, sorted by VMAF:
 
 | preset | time (s) | size (bytes) | VMAF | XPSNR Y |
 |---|---|---|---|---|
-| nvenc_vbr_max2_native | 32.4 | 22083084 | 62.1578 | - |
-| nvenc_vbr_max2_60cap | 22.9 | 21497025 | 70.27479 | - |
-
-### Round 5:
-
-| preset | time (s) | size (bytes) | VMAF | XPSNR Y |
-|---|---|---|---|---|
-| nvenc_vbr_max2_s90_la32_native | 32.7 | 19895909 | 59.291836 | - |
-| nvenc_vbr_max2_s90_60cap | 22.8 | 19261006 | 67.76093 | - |
-| nvenc_vbr_max2_multipass_native | 38.5 | 22102006 | 62.58917 | - |
-| nvenc_vbr_max2_multipass_60cap | 23.1 | 21483789 | 70.46065 | - |
-
-### Round 6:
-
-| preset | time (s) | size (bytes) | VMAF | XPSNR Y |
-|---|---|---|---|---|
-| nvenc_vbr_maxunset_buf1_native | 32.5 | 22083084 | 62.1578 | - |
-| nvenc_vbr_maxunset_buf1_60cap | 22.8 | 21497025 | 70.27479 | - |
-| nvenc_vbr_maxunset_buf2_native | 32.5 | 22059355 | 62.099113 | - |
-| nvenc_vbr_maxunset_buf2_60cap | 23 | 21489739 | 70.17833 | - |
-| nvenc_vbr_maxunset_buf4_native | 32.5 | 22059356 | 62.099113 | - |
-| nvenc_vbr_maxunset_buf4_60cap | 22.8 | 21489740 | 70.17833 | - |
-| nvenc_vbr_max15_buf1_native | 32.7 | 22086514 | 62.1965 | - |
-| nvenc_vbr_max15_buf1_60cap | 22.9 | 21484048 | 70.24626 | - |
-| nvenc_vbr_max15_buf2_native | 32.7 | 22090251 | 62.222214 | - |
-| nvenc_vbr_max15_buf2_60cap | 22.8 | 21484048 | 70.24626 | - |
-| nvenc_vbr_max15_buf4_native | 32.6 | 22090251 | 62.222214 | - |
-| nvenc_vbr_max15_buf4_60cap | 22.8 | 21484048 | 70.24626 | - |
-| nvenc_vbr_max10_buf1_native | 32.7 | 19829453 | 59.79525 | - |
-| nvenc_vbr_max10_buf1_60cap | 22.8 | 20049958 | 68.98175 | - |
-| nvenc_vbr_max10_buf2_native | 32.6 | 20028788 | 60.04568 | - |
-| nvenc_vbr_max10_buf2_60cap | 22.8 | 20215078 | 69.03581 | - |
-| nvenc_vbr_max10_buf4_native | 32.7 | 20161864 | 60.178722 | - |
 | nvenc_vbr_max10_buf4_60cap | 22.8 | 20363431 | 69.16044 | - |
-
-### Round 7:
-
-| preset | time (s) | size (bytes) | VMAF | XPSNR Y |
-|---|---|---|---|---|
-| nvenc_cbr_buf2_fit_native | 32.5 | 18441975 | 58.006977 | 23.4281 |
-| nvenc_cbr_buf2_fit_60cap | 22.7 | 19003648 | 67.73804 | 25.0020 |
-| nvenc_vbr_max10_buf4_fit_native | 32.5 | 18592059 | 58.033676 | 23.4383 |
-| nvenc_vbr_max10_buf4_fit_60cap | 22.8 | 19184256 | 67.919975 | 25.0160 |
-| nvenc_vbr_max15_buf2_fit_native | 32.5 | 20266677 | 59.81698 | 23.6174 |
-| nvenc_vbr_max15_buf2_fit_60cap | 22.8 | 20064045 | 68.69411 | 25.0748 |
-| nvenc_vbr_max2_buf4_fit_native | 32.6 | 20291666 | 59.823097 | 23.6146 |
-| nvenc_vbr_max2_buf4_fit_60cap | 22.7 | 20072865 | 68.75971 | 25.0764 |
-| nvenc_vbr_max2_multipass_fit_native | 38.5 | 20289057 | 60.161102 | 23.6588 |
+| nvenc_vbr_max10_buf2_60cap | 22.8 | 20215078 | 69.03581 | - |
+| nvenc_vbr_max10_buf1_60cap | 22.8 | 20049958 | 68.98175 | - |
 | nvenc_vbr_max2_multipass_fit_60cap | 22.9 | 20041110 | 68.806915 | 25.0935 |
+| nvenc_vbr_max2_buf4_fit_60cap | 22.7 | 20072865 | 68.75971 | 25.0764 |
+| nvenc_vbr_max15_buf2_fit_60cap | 22.8 | 20064045 | 68.69411 | 25.0748 |
+| nvenc_vbr_max10_buf4_fit_60cap | 22.8 | 19184256 | 67.919975 | 25.0160 |
+| nvenc_vbr_max2_s90_60cap | 22.8 | 19261006 | 67.76093 | - |
+| nvenc_cbr_buf2_fit_60cap | 22.7 | 19003648 | 67.73804 | 25.0020 |
+| nvenc_vbr_max10_buf4_native | 32.7 | 20161864 | 60.178722 | - |
+| nvenc_vbr_max2_multipass_fit_native | 38.5 | 20289057 | 60.161102 | 23.6588 |
+| nvenc_vbr_max10_buf2_native | 32.6 | 20028788 | 60.04568 | - |
+| nvenc_vbr_max2_buf4_fit_native | 32.6 | 20291666 | 59.823097 | 23.6146 |
+| nvenc_vbr_max15_buf2_fit_native | 32.5 | 20266677 | 59.81698 | 23.6174 |
+| nvenc_vbr_max10_buf1_native | 32.7 | 19829453 | 59.79525 | - |
+| nvenc_vbr_max2_s90_la32_native | 32.7 | 19895909 | 59.291836 | - |
+| nvenc_vbr_max10_buf4_fit_native | 32.5 | 18592059 | 58.033676 | 23.4383 |
+| nvenc_cbr_buf2_fit_native | 32.5 | 18441975 | 58.006977 | 23.4281 |
 
-### Round 8:
+### Overshoots cap, sorted by VMAF:
 
 | preset | time (s) | size (bytes) | VMAF | XPSNR Y |
 |---|---|---|---|---|
-| nvenc_vbr_max1_buf64_native | 32.7 | 23686745 | 58.502472 | 23.3083 |
-| nvenc_vbr_max1_buf64_60cap | 22.7 | 23922387 | 68.03344 | 24.9543 |
-| nvenc_vbr_max2_buf64_native | 32.6 | 22083085 | 62.1578 | 23.8791 |
+| nvenc_vbr_max2_multipass_60cap | 23.1 | 21483789 | 70.46065 | - |
+| nvenc_vbr_max2_60cap | 22.9 | 21497025 | 70.27479 | - |
+| nvenc_vbr_maxunset_buf1_60cap | 22.8 | 21497025 | 70.27479 | - |
 | nvenc_vbr_max2_buf64_60cap | 22.7 | 21497026 | 70.27479 | 25.2542 |
-| nvenc_vbr_max4_buf64_native | 32.7 | 22069038 | 61.939964 | 23.8643 |
+| nvenc_vbr_max15_buf1_60cap | 22.9 | 21484048 | 70.24626 | - |
+| nvenc_vbr_max15_buf2_60cap | 22.8 | 21484048 | 70.24626 | - |
+| nvenc_vbr_max15_buf4_60cap | 22.8 | 21484048 | 70.24626 | - |
+| nvenc_vbr_maxunset_buf2_60cap | 23 | 21489739 | 70.17833 | - |
+| nvenc_vbr_maxunset_buf4_60cap | 22.8 | 21489740 | 70.17833 | - |
 | nvenc_vbr_max4_buf64_60cap | 22.7 | 21492585 | 70.16609 | 25.2487 |
+| nvenc_vbr_max1_buf64_60cap | 22.7 | 23922387 | 68.03344 | 24.9543 |
+| nvenc_vbr_max2_multipass_native | 38.5 | 22102006 | 62.58917 | - |
+| nvenc_vbr_max15_buf2_native | 32.7 | 22090251 | 62.222214 | - |
+| nvenc_vbr_max15_buf4_native | 32.6 | 22090251 | 62.222214 | - |
+| nvenc_vbr_max15_buf1_native | 32.7 | 22086514 | 62.1965 | - |
+| nvenc_vbr_max2_native | 32.4 | 22083084 | 62.1578 | - |
+| nvenc_vbr_maxunset_buf1_native | 32.5 | 22083084 | 62.1578 | - |
+| nvenc_vbr_max2_buf64_native | 32.6 | 22083085 | 62.1578 | 23.8791 |
+| nvenc_vbr_maxunset_buf2_native | 32.5 | 22059355 | 62.099113 | - |
+| nvenc_vbr_maxunset_buf4_native | 32.5 | 22059356 | 62.099113 | - |
+| nvenc_vbr_max4_buf64_native | 32.7 | 22069038 | 61.939964 | 23.8643 |
+| nvenc_vbr_max1_buf64_native | 32.7 | 23686745 | 58.502472 | 23.3083 |
