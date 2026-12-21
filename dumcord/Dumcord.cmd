@@ -19,13 +19,8 @@ if "%VIDEO_ENCODER%"=="" (
 )
 if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg -hwaccel cuda"
 if "%AUDIO_ENCODER%"==""    set "AUDIO_ENCODER=aac -map 0:a:0?"
-REM No fps cap by default. For a cap use fps=60 CFR; timestamp
-REM select quantizes to a divisor of the source rate on VFR.
-if not defined FPS_FILTER set "FPS_FILTER=none"
-if "%FPS_FILTER%"=="none" set "FPS_FILTER="
 REM CPU filters cannot take CUDA frames: drop zero-copy if any set.
 if defined VIDEO_FILTERS set "INPUT_OPTIONS=%INPUT_OPTIONS: -hwaccel_output_format cuda=%"
-if not "%FPS_FILTER%"=="" set "INPUT_OPTIONS=%INPUT_OPTIONS: -hwaccel_output_format cuda=%"
 if "%OUTPUT_SUFFIX%"==""    set "OUTPUT_SUFFIX=_dumcord"
 if "%OUTPUT_EXT%"==""       set "OUTPUT_EXT=.mp4"
 if "%VIDEO_TIMING_OPTIONS%"=="" set "VIDEO_TIMING_OPTIONS=-copyts -copytb 1 -enc_time_base demux -fps_mode passthrough"
@@ -75,7 +70,7 @@ echo --- Running Single Pass ---
 %INPUT_OPTIONS% -hide_banner -y -i "%~1" ^
 -map 0:V:0 ^
 -c:v %VIDEO_ENCODER% -b:v %video_bitrate% -maxrate %video_bitrate% -bufsize %bufsize% %VIDEO_TIMING_OPTIONS% ^
-%FPS_FILTER% %VIDEO_FILTERS% ^
+%VIDEO_FILTERS% ^
 %MP4_TIMING_OPTIONS% ^
 %MOV_FLAGS% ^
 -c:a %AUDIO_ENCODER% -b:a %AUDIO_BITRATE% "%OUTPUT_FILE%"

@@ -3,7 +3,7 @@ cd /d "%~dp0"
 
 REM higher per-frame quality at the same bitrate.
 
-set "FPS_FILTER=-filter:v fps=60"
+set "VIDEO_FILTERS=-filter:v fps=60"
 
 REM Set plain CFR.
 REM Never combine -fps_mode cfr with
