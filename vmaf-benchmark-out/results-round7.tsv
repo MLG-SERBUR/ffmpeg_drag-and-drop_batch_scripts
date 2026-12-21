@@ -1,0 +1,11 @@
+test	preset	total_s	out_bytes	vmaf	xpsnr_y
+round7	nvenc_cbr_buf2_fit_native	32.5	18441975	58.006977	23.4281
+round7	nvenc_cbr_buf2_fit_60cap	22.7	19003648	67.73804	25.0020
+round7	nvenc_vbr_max10_buf4_fit_native	32.5	18592059	58.033676	23.4383
+round7	nvenc_vbr_max10_buf4_fit_60cap	22.8	19184256	67.919975	25.0160
+round7	nvenc_vbr_max15_buf2_fit_native	32.5	20266677	59.81698	23.6174
+round7	nvenc_vbr_max15_buf2_fit_60cap	22.8	20064045	68.69411	25.0748
+round7	nvenc_vbr_max2_buf4_fit_native	32.6	20291666	59.823097	23.6146
+round7	nvenc_vbr_max2_buf4_fit_60cap	22.7	20072865	68.75971	25.0764
+round7	nvenc_vbr_max2_multipass_fit_native	38.5	20289057	60.161102	23.6588
+round7	nvenc_vbr_max2_multipass_fit_60cap	22.9	20041110	68.806915	25.0935
