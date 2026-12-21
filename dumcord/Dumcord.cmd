@@ -1,7 +1,10 @@
 @echo off
-REM Encoding with 20MB dumcord limit. Default: x265 ultrafast, 1 pass,
-REM 60fps cap (benchmark: benchmark/vmaf-benchmark-singlepass.sh).
-REM FPS_FILTER=none disables the cap.
+REM Encoding with 20MB dumcord limit. Default: NVENC HEVC p7 hq,
+REM b_ref_mode each, max GOP, AQ off, 1 pass, native fps
+REM (benchmark round3: benchmark/vmaf-benchmark-round3.ps1).
+REM Set FPS_FILTER=-filter:v fps=60 for a 60fps CFR cap.
+REM NVENC rows need ffmpeg8
+REM (system ffmpeg build requires a newer driver).
 
 if "%TARGET_SIZE_BYTES%"=="" set "TARGET_SIZE_BYTES=20400000"
 if "%TARGET_SIZE%"==""      set "TARGET_SIZE=164000000"
@@ -13,11 +16,15 @@ if "%AUTO_OPEN_EXPLORER%"=="" set "AUTO_OPEN_EXPLORER=1"
 if "%USE_SOURCE_FOLDER_OUTPUT%"=="" set "USE_SOURCE_FOLDER_OUTPUT=0"
 REM if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=libx264 -preset veryslow -x264-params open-gop=1"
 REM iOS requires -tag:v hvc1
-if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=libx265 -preset ultrafast -tag:v hvc1 -x265-params open-gop=1:fps=60"
+if "%VIDEO_ENCODER%"==""    set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -tag:v hvc1"
+if "%FFMPEG%"==""           set "FFMPEG=ffmpeg8"
+REM Hardware decode frees CPU while multitasking; benchmarked equal
+REM speed, byte-identical output.
+if "%HWACCEL%"==""          set "HWACCEL=-hwaccel cuda"
 if "%AUDIO_ENCODER%"==""    set "AUDIO_ENCODER=aac -map 0:a:0?"
-REM 60fps cap: timestamp select keeps VFR timing, drops bursts, never
-REM duplicates. Threshold 0.0165 not 0.0166667 (PTS float compare).
-if not defined FPS_FILTER set "FPS_FILTER=-filter:v select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)'"
+REM No fps cap by default. For a cap use fps=60 CFR; timestamp
+REM select quantizes to a divisor of the source rate on VFR.
+if not defined FPS_FILTER set "FPS_FILTER=none"
 if "%FPS_FILTER%"=="none" set "FPS_FILTER="
 if "%OUTPUT_SUFFIX%"==""    set "OUTPUT_SUFFIX=_dumcord"
 if "%OUTPUT_EXT%"==""       set "OUTPUT_EXT=.mp4"
@@ -67,6 +74,7 @@ for /f %%A in ('powershell -NoProfile -Command "[math]::Floor(((%TARGET_SIZE_BYT
 @REM set /a total_bitrate=TARGET_SIZE / seconds
 @REM set /a video_bitrate=total_bitrate - AUDIO_BITRATE - OVERHEAD
 
+set /a bufsize=video_bitrate*2
 echo Target Video Bitrate: %video_bitrate%
 echo Audio Bitrate: %AUDIO_BITRATE%
 if defined VIDEO_FILTERS echo Filters Applied: %VIDEO_FILTERS%
@@ -80,9 +88,9 @@ echo.
 
 
 echo --- Running Single Pass ---
-ffmpeg -hide_banner -y -i "%~1" ^
+%FFMPEG% -hide_banner -y %HWACCEL% -i "%~1" ^
 -map 0:V:0 ^
--c:v %VIDEO_ENCODER% -b:v %video_bitrate% %VIDEO_TIMING_OPTIONS% ^
+-c:v %VIDEO_ENCODER% -b:v %video_bitrate% -maxrate %video_bitrate% -bufsize %bufsize% %VIDEO_TIMING_OPTIONS% ^
 %FPS_FILTER% %VIDEO_FILTERS% %VIDEO_FILTERS_P2% ^
 %MP4_TIMING_OPTIONS% ^
 %MOV_FLAGS% ^
