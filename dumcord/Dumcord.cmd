@@ -7,11 +7,7 @@ if "%DUMCORD_OUTPUT_DIR%"=="" set "DUMCORD_OUTPUT_DIR=D:\Dumcord_Output"
 if "%COPY_TO_CLIPBOARD%"=="" set "COPY_TO_CLIPBOARD=1"
 if "%AUTO_OPEN_EXPLORER%"=="" set "AUTO_OPEN_EXPLORER=1"
 if "%USE_SOURCE_FOLDER_OUTPUT%"=="" set "USE_SOURCE_FOLDER_OUTPUT=0"
-REM Default NVENC encoder needs ffmpeg8 (driver floor) and takes
-REM zero-copy CUDA frames. Wrappers setting their own encoder get
-REM system ffmpeg and hardware decode with download, since CPU
-REM encoders cannot take CUDA frames. Hardware decode frees CPU
-REM while multitasking; benchmarked equal speed, identical output.
+REM Use ffmpeg8 for NVENC encoder due to using older driver
 if "%VIDEO_ENCODER%"=="" (
     if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg8 -hwaccel cuda -hwaccel_output_format cuda"
     REM iOS requires -tag:v hvc1
