@@ -2,6 +2,8 @@
 # Trimmed set at 20MB cap, single pass: NVENC each+longgop/maxgop
 # (60cap+native), NVENC UHQ native, AV1 preset8 native,
 # x265 ultrafast/superfast 60cap.
+# Future benchmarks: always full clip, never segments; skip the
+# native stream-copy reference, encode/score against source directly.
 # Results: vmaf-benchmark-out/results-round3.tsv (separate file).
 # Resumable: completed rows are skipped. Delete the tsv to rerun.
 #
