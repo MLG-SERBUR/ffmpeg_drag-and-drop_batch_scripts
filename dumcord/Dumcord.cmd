@@ -14,9 +14,9 @@ REM encoders cannot take CUDA frames. Hardware decode frees CPU
 REM while multitasking; benchmarked equal speed, identical output.
 if "%VIDEO_ENCODER%"=="" (
     if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg8 -hwaccel cuda -hwaccel_output_format cuda"
+    REM iOS requires -tag:v hvc1
     set "VIDEO_ENCODER=hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -tag:v hvc1"
 )
-REM iOS requires -tag:v hvc1
 if "%INPUT_OPTIONS%"=="" set "INPUT_OPTIONS=ffmpeg -hwaccel cuda"
 if "%AUDIO_ENCODER%"==""    set "AUDIO_ENCODER=aac -map 0:a:0?"
 REM No fps cap by default. For a cap use fps=60 CFR; timestamp
