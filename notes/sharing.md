@@ -5,14 +5,14 @@ Recommended encoding options for compressing gaming clips to a 20MB cap (Discord
 ## Fastest, best quality per second:
 
 ```
--hwaccel cuda -c:v hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -pix_fmt yuv420p -profile:v main -rc cbr -b:v <bitrate> -maxrate <bitrate> -bufsize <2x bitrate> -tag:v hvc1
+-hwaccel cuda -hwaccel_output_format cuda -c:v hevc_nvenc -preset p7 -tune hq -multipass disabled -rc-lookahead 27 -spatial-aq 0 -temporal-aq 0 -bf 4 -b_ref_mode each -g 100000 -no-scenecut 1 -profile:v main -rc vbr -b:v <bitrate> -maxrate <bitrate> -bufsize <4x bitrate> -tag:v hvc1
 ```
 
 Findings:
 
 - AQ hurts: spatial AQ -0.71 VMAF, temporal AQ -0.05, against no-AQ at the same speed.
 - `b_ref_mode each` and long/max GOP each add quality at no speed cost, and they stack. Max GOP (`-g 100000 -no-scenecut 1`) beat long GOP. Long GOP cost is seeking lag.
-- Hardware decode (`-hwaccel cuda`) is nearly same speed, byte-identical output. Zero-copy (`-hwaccel_output_format cuda`) was the same again. The older CUVID decoders (`hevc_cuvid`) use the same NVDEC hardware and only add decode-time crop/resize/deinterlace. Turing cannot AV1-decode; that falls back to CPU.
+- Hardware decode (`-hwaccel cuda -hwaccel_output_format cuda`) is nearly same speed, byte-identical output. Zero-copy (`-hwaccel_output_format cuda`) was the same again. The older CUVID decoders (`hevc_cuvid`) use the same NVDEC hardware and only add decode-time crop/resize/deinterlace. Turing cannot AV1-decode; that falls back to CPU.
 - NVENC overshoots the cap by about 0.5-2.5% before audio; x265 single pass undershoots about 5%.
 - A timestamp-select fps cap quantizes to a divisor of the source rate on VFR (80fps sections became 40fps). Use `fps=60` CFR for a cap.
   - Timestamp select was `-filter:v select='isnan(prev_selected_t)+gte(t-prev_selected_t,0.0165)' -fps_mode passthrough`: keep a frame only if at least 16.5ms passed since the last kept frame, preserving VFR timing and never duplicating. On a clean 120fps source that keeps every other frame, exactly 60fps. On VFR sections running at 80fps (12.5ms spacing), one frame is too soon (12.5ms < 16.5ms) and the next is kept at 25ms, so the cap becomes 40fps. The kept rate is always a divisor of the local source rate, never 60 unless the source divides evenly
@@ -46,7 +46,7 @@ Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), sin
 | x265_ultrafast_60cap | 45.2 | 20701993 | 66.319626 | 24.7830/31.7963/32.0984 |
 | x265_superfast_60cap | 53.9 | 20667489 | 69.21631 | 25.0464/31.8201/32.1438 |
 
-Hardware decode rows are the each+longgop native encode with `-hwaccel cuda` (download) and `-hwaccel cuda -hwaccel_output_format cuda` (zero-copy); CPU decode is the plain each+longgop native row. Same size, VMAF and XPSNR.
+Hardware decode rows are the each+longgop native encode with `-hwaccel cuda -hwaccel_output_format cuda` (download) and `-hwaccel cuda -hwaccel_output_format cuda` (zero-copy); CPU decode is the plain each+longgop native row. Same size, VMAF and XPSNR.
 
 ## 15 second clip, native fps:
 
@@ -79,3 +79,75 @@ Hardware decode rows are the each+longgop native encode with `-hwaccel cuda` (do
 | x265_superfast_60cap | 20.8 | 19089107 | 91.59215 | 35.01 | 9.8907 |
 
 SSIMULACRA2: 5 sampled frames averaged. CVVDP: 540p downscale, 3s segment. CVVDP near-ties all four; the perceptual metric sees far less difference than VMAF/SSIMULACRA2.
+
+## Overhead accounting (39 second clip, 2026-12-21):
+Rate-control variants on the each+maxgop baseline. Target bitrate is a soft goal; maxrate (decoder-buffer refill rate) and bufsize (buffer capacity, initial fullness allows bursts above maxrate) are the hard clamps. Looser clamps overshoot and do not buy quality at equal size.
+- VBR max1 buf4 fits (-1.17% native, -0.18% 60cap vs cap, before audio) with best fitting VMAF. Now the Dumcord default.
+- VBR max2 overshoots +8.25%/+5.38%; scaled down to fit it roughly ties max1 buf4. Multipass adds ~0.2-0.4 VMAF, same overshoot, slower.
+- Infinite buf (buf64) max1 overshoots +16% with worse VMAF than buf4. Bufsize is load-bearing.
+- `-pix_fmt yuv420p` breaks zero-copy CUDA decode outright; removed.
+
+### Round 4:
+
+| preset | time (s) | size (bytes) | VMAF | XPSNR Y |
+|---|---|---|---|---|
+| nvenc_vbr_max2_native | 32.4 | 22083084 | 62.1578 | - |
+| nvenc_vbr_max2_60cap | 22.9 | 21497025 | 70.27479 | - |
+
+### Round 5:
+
+| preset | time (s) | size (bytes) | VMAF | XPSNR Y |
+|---|---|---|---|---|
+| nvenc_vbr_max2_s90_la32_native | 32.7 | 19895909 | 59.291836 | - |
+| nvenc_vbr_max2_s90_60cap | 22.8 | 19261006 | 67.76093 | - |
+| nvenc_vbr_max2_multipass_native | 38.5 | 22102006 | 62.58917 | - |
+| nvenc_vbr_max2_multipass_60cap | 23.1 | 21483789 | 70.46065 | - |
+
+### Round 6:
+
+| preset | time (s) | size (bytes) | VMAF | XPSNR Y |
+|---|---|---|---|---|
+| nvenc_vbr_maxunset_buf1_native | 32.5 | 22083084 | 62.1578 | - |
+| nvenc_vbr_maxunset_buf1_60cap | 22.8 | 21497025 | 70.27479 | - |
+| nvenc_vbr_maxunset_buf2_native | 32.5 | 22059355 | 62.099113 | - |
+| nvenc_vbr_maxunset_buf2_60cap | 23 | 21489739 | 70.17833 | - |
+| nvenc_vbr_maxunset_buf4_native | 32.5 | 22059356 | 62.099113 | - |
+| nvenc_vbr_maxunset_buf4_60cap | 22.8 | 21489740 | 70.17833 | - |
+| nvenc_vbr_max15_buf1_native | 32.7 | 22086514 | 62.1965 | - |
+| nvenc_vbr_max15_buf1_60cap | 22.9 | 21484048 | 70.24626 | - |
+| nvenc_vbr_max15_buf2_native | 32.7 | 22090251 | 62.222214 | - |
+| nvenc_vbr_max15_buf2_60cap | 22.8 | 21484048 | 70.24626 | - |
+| nvenc_vbr_max15_buf4_native | 32.6 | 22090251 | 62.222214 | - |
+| nvenc_vbr_max15_buf4_60cap | 22.8 | 21484048 | 70.24626 | - |
+| nvenc_vbr_max10_buf1_native | 32.7 | 19829453 | 59.79525 | - |
+| nvenc_vbr_max10_buf1_60cap | 22.8 | 20049958 | 68.98175 | - |
+| nvenc_vbr_max10_buf2_native | 32.6 | 20028788 | 60.04568 | - |
+| nvenc_vbr_max10_buf2_60cap | 22.8 | 20215078 | 69.03581 | - |
+| nvenc_vbr_max10_buf4_native | 32.7 | 20161864 | 60.178722 | - |
+| nvenc_vbr_max10_buf4_60cap | 22.8 | 20363431 | 69.16044 | - |
+
+### Round 7:
+
+| preset | time (s) | size (bytes) | VMAF | XPSNR Y |
+|---|---|---|---|---|
+| nvenc_cbr_buf2_fit_native | 32.5 | 18441975 | 58.006977 | 23.4281 |
+| nvenc_cbr_buf2_fit_60cap | 22.7 | 19003648 | 67.73804 | 25.0020 |
+| nvenc_vbr_max10_buf4_fit_native | 32.5 | 18592059 | 58.033676 | 23.4383 |
+| nvenc_vbr_max10_buf4_fit_60cap | 22.8 | 19184256 | 67.919975 | 25.0160 |
+| nvenc_vbr_max15_buf2_fit_native | 32.5 | 20266677 | 59.81698 | 23.6174 |
+| nvenc_vbr_max15_buf2_fit_60cap | 22.8 | 20064045 | 68.69411 | 25.0748 |
+| nvenc_vbr_max2_buf4_fit_native | 32.6 | 20291666 | 59.823097 | 23.6146 |
+| nvenc_vbr_max2_buf4_fit_60cap | 22.7 | 20072865 | 68.75971 | 25.0764 |
+| nvenc_vbr_max2_multipass_fit_native | 38.5 | 20289057 | 60.161102 | 23.6588 |
+| nvenc_vbr_max2_multipass_fit_60cap | 22.9 | 20041110 | 68.806915 | 25.0935 |
+
+### Round 8:
+
+| preset | time (s) | size (bytes) | VMAF | XPSNR Y |
+|---|---|---|---|---|
+| nvenc_vbr_max1_buf64_native | 32.7 | 23686745 | 58.502472 | 23.3083 |
+| nvenc_vbr_max1_buf64_60cap | 22.7 | 23922387 | 68.03344 | 24.9543 |
+| nvenc_vbr_max2_buf64_native | 32.6 | 22083085 | 62.1578 | 23.8791 |
+| nvenc_vbr_max2_buf64_60cap | 22.7 | 21497026 | 70.27479 | 25.2542 |
+| nvenc_vbr_max4_buf64_native | 32.7 | 22069038 | 61.939964 | 23.8643 |
+| nvenc_vbr_max4_buf64_60cap | 22.7 | 21492585 | 70.16609 | 25.2487 |
