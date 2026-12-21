@@ -1,0 +1,19 @@
+test	preset	total_s	out_bytes	vmaf	xpsnr_y
+round6	nvenc_vbr_maxunset_buf1_native	32.5	22083084	62.1578	
+round6	nvenc_vbr_maxunset_buf1_60cap	22.8	21497025	70.27479	
+round6	nvenc_vbr_maxunset_buf2_native	32.5	22059355	62.099113	
+round6	nvenc_vbr_maxunset_buf2_60cap	23	21489739	70.17833	
+round6	nvenc_vbr_maxunset_buf4_native	32.5	22059356	62.099113	
+round6	nvenc_vbr_maxunset_buf4_60cap	22.8	21489740	70.17833	
+round6	nvenc_vbr_max15_buf1_native	32.7	22086514	62.1965	
+round6	nvenc_vbr_max15_buf1_60cap	22.9	21484048	70.24626	
+round6	nvenc_vbr_max15_buf2_native	32.7	22090251	62.222214	
+round6	nvenc_vbr_max15_buf2_60cap	22.8	21484048	70.24626	
+round6	nvenc_vbr_max15_buf4_native	32.6	22090251	62.222214	
+round6	nvenc_vbr_max15_buf4_60cap	22.8	21484048	70.24626	
+round6	nvenc_vbr_max10_buf1_native	32.7	19829453	59.79525	
+round6	nvenc_vbr_max10_buf1_60cap	22.8	20049958	68.98175	
+round6	nvenc_vbr_max10_buf2_native	32.6	20028788	60.04568	
+round6	nvenc_vbr_max10_buf2_60cap	22.8	20215078	69.03581	
+round6	nvenc_vbr_max10_buf4_native	32.7	20161864	60.178722	
+round6	nvenc_vbr_max10_buf4_60cap	22.8	20363431	69.16044	
