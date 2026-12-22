@@ -12,7 +12,7 @@ Recommended encoding options for compressing gaming clips to a 20MB cap (Discord
 - `-preset p7`: slowest/best NVENC preset (default p4).
 - `-tune hq`: (default) high-quality tuning.
 - `-multipass disabled`: (default) no per-frame second pass.
-- `-rc-lookahead 27`: frames examined ahead for rate control (default 0). Lookahead 32 tested 2026-12-21: not clamped, VMAF 60.177 vs 27's 60.179, XPSNR-Y 23.674 vs 23.678, +2,430 bytes. Keep 27.
+- `-rc-lookahead 27`: frames examined ahead for rate control (default 0).
 - `-spatial-aq 0 -temporal-aq 0`: (default) adaptive quantization off.
 - `-bf 4`: up to 4 consecutive B-frames (default: preset decides).
 - `-b_ref_mode each`: every B-frame usable as reference (default: preset decides).
@@ -124,6 +124,8 @@ Rate-control variants on the each+maxgop baseline with only the 39 second clip. 
 | nvenc_vbr_max2_s90_la32_native | 32.7 | 19895909 | 59.291836 | - |
 | nvenc_vbr_max10_buf4_fit_native | 32.5 | 18592059 | 58.033676 | 23.4383 |
 | nvenc_cbr_buf2_fit_native | 32.5 | 18441975 | 58.006977 | 23.4281 |
+
+Lookahead 32 tested 2026-12-21 (native, max1 buf4): not clamped to 27, VMAF 60.177 vs 27's 60.179, XPSNR-Y 23.674 vs 23.678, +2,430 bytes. Keep 27.
 
 ### Overshoots cap, sorted by VMAF:
 
