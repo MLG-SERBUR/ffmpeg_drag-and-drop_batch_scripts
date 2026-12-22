@@ -12,7 +12,7 @@ Recommended encoding options for compressing gaming clips to a 20MB cap (Discord
 - `-preset p7`: slowest/best NVENC preset (default p4).
 - `-tune hq`: (default) high-quality tuning.
 - `-multipass disabled`: (default) no per-frame second pass.
-- `-rc-lookahead 27`: frames examined ahead for rate control (default 0; 27 = max at bf 4).
+- `-rc-lookahead 27`: frames examined ahead for rate control (default 0). Lookahead 32 tested 2026-12-21: not clamped, VMAF 60.177 vs 27's 60.179, XPSNR-Y 23.674 vs 23.678, +2,430 bytes. Keep 27.
 - `-spatial-aq 0 -temporal-aq 0`: (default) adaptive quantization off.
 - `-bf 4`: up to 4 consecutive B-frames (default: preset decides).
 - `-b_ref_mode each`: every B-frame usable as reference (default: preset decides).
