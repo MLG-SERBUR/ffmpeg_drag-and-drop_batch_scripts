@@ -18,7 +18,8 @@ Recommended encoding options for compressing gaming clips to a 20MB cap (Discord
 - `-b_ref_mode each`: every B-frame usable as reference (default: preset decides).
 - `-g 100000 -no-scenecut 1`: effectively one GOP, no scene-cut keyframes.
 - `-profile:v main`: HEVC Main profile (default: input decides).
-- `-rc vbr -b:v <bitrate>`: (default) variable bitrate toward average target.
+- `-rc vbr`: (default) variable bitrate.
+- `-b:v <bitrate>`: average target, soft goal. Required; default 2M.
 - `-maxrate <bitrate> -bufsize <4x bitrate>`: VBV clamps, refill rate = target, buffer capacity 4s of target.
 - `-tag:v hvc1`: iOS playback tag.
 
