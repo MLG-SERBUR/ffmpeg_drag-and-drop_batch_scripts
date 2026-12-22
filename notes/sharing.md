@@ -45,7 +45,7 @@ Tested 2026-12-20 on i3-12100F + RTX 2060 6GB (Turing NVENC, driver 591.86), sin
 | x265_ultrafast_60cap | 45.2 | 20701993 | 66.319626 | 24.7830/31.7963/32.0984 |
 | x265_superfast_60cap | 53.9 | 20667489 | 69.21631 | 25.0464/31.8201/32.1438 |
 
-Hardware decode rows are the each+longgop native encode with `-hwaccel cuda -hwaccel_output_format cuda` (download) and `-hwaccel cuda -hwaccel_output_format cuda` (zero-copy); CPU decode is the plain each+longgop native row. Same size, VMAF and XPSNR.
+Hardware decode rows are the each+longgop native encode with `-hwaccel cuda` (download) and `-hwaccel cuda -hwaccel_output_format cuda` (zero-copy); CPU decode is the plain each+longgop native row. Same size, VMAF and XPSNR.
 
 ## 15 second clip, native fps:
 
