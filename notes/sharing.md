@@ -125,7 +125,7 @@ Rate-control variants on the each+maxgop baseline with only the 39 second clip. 
 | nvenc_vbr_max10_buf4_fit_native | 32.5 | 18592059 | 58.033676 | 23.4383 |
 | nvenc_cbr_buf2_fit_native | 32.5 | 18441975 | 58.006977 | 23.4281 |
 
-Lookahead 32 tested 2026-12-21 (native, max1 buf4): not clamped to 27, VMAF 60.177 vs 27's 60.179, XPSNR-Y 23.674 vs 23.678, +2,430 bytes. Keep 27.
+Lookahead 32 (native, max1 buf4): not clamped to 27, VMAF 60.177 vs 27's 60.179, XPSNR-Y 23.674 vs 23.678, +2,430 bytes.
 
 ### Overshoots cap, sorted by VMAF:
 
