@@ -10,16 +10,16 @@ Recommended encoding options for compressing gaming clips to a 20MB cap (Discord
 
 - `-hwaccel cuda -hwaccel_output_format cuda`: GPU decode, frames stay on GPU (zero-copy). CPU filters cannot take CUDA frames; drop the output format for those.
 - `-preset p7`: slowest/best NVENC preset (default p4).
-- `-tune hq`: high-quality tuning (default).
-- `-multipass disabled`: no per-frame second pass (default).
+- `-tune hq`: (default) high-quality tuning.
+- `-multipass disabled`: (default) no per-frame second pass.
 - `-rc-lookahead 27`: frames examined ahead for rate control (default 0; 27 = max at bf 4).
-- `-spatial-aq 0 -temporal-aq 0`: adaptive quantization off (default).
+- `-spatial-aq 0 -temporal-aq 0`: (default) adaptive quantization off.
 - `-bf 4`: up to 4 consecutive B-frames (default: preset decides).
 - `-b_ref_mode each`: every B-frame usable as reference (default: preset decides).
 - `-g 100000 -no-scenecut 1`: effectively one GOP, no scene-cut keyframes.
 - `-profile:v main`: HEVC Main profile (default: input decides).
-- `-rc vbr`: variable bitrate (default).
-- `-b:v <bitrate>`: average target, soft goal (default 2M).
+- `-rc vbr`: (default) variable bitrate.
+- `-b:v <bitrate>`: (default 2M) average target, soft goal.
 - `-maxrate <bitrate> -bufsize <4x bitrate>`: VBV clamps, refill rate = target, buffer capacity 4s of target.
 - `-tag:v hvc1`: iOS playback tag.
 
