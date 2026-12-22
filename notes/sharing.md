@@ -1,6 +1,6 @@
 # GPU encoding quality at a fixed size cap
 
-Recommended encoding options for compressing gaming clips to a 20MB cap (Discord) as fast as possible with minimal loss in quality and reasonable compatibilty (H265).
+Recommended encoding options for compressing gaming clips to a 20MB cap (Discord) as fast as possible with minimal loss in quality and reasonable compatibility (H265).
 
 ## Fastest, best quality per second:
 
@@ -19,7 +19,7 @@ Recommended encoding options for compressing gaming clips to a 20MB cap (Discord
 - `-g 100000 -no-scenecut 1`: effectively one GOP, no scene-cut keyframes.
 - `-profile:v main`: HEVC Main profile (default: input decides).
 - `-rc vbr`: (default) variable bitrate.
-- `-b:v <bitrate>`: average target, soft goal (default: 2M) .
+- `-b:v <bitrate>`: average target, soft goal (default: 2M).
 - `-maxrate <bitrate> -bufsize <4x bitrate>`: VBV clamps, refill rate = target, buffer capacity 4s of target.
 - `-tag:v hvc1`: iOS playback tag.
 
